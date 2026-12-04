@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KD's Business Hub | Campus Marketplace (AliExpress & Jumia Style)</title>
+  <meta name="description" content="KD's Business Hub - Campus e-commerce marketplace in Ghana Cedis (GH₵). Flash deals, campus pickup points, KD reward tokens, private item chats, and Paystack MoMo/Card checkout.">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gold: {
+              300: '#f5d77f',
+              400: '#ffd700',
+              500: '#d4af37',
+              600: '#aa8010',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://js.paystack.co/v1/inline.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#0a0a0c] text-white min-h-screen flex flex-col antialiased selection:bg-yellow-400 selection:text-black">
+
+  <!-- 1. Top Announcement Bar -->
+  <div class="bg-gradient-to-r from-black via-zinc-900 to-black border-b border-yellow-500/20 text-xs py-1.5 px-4">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block px-1.5 py-0.5 rounded bg-yellow-400 text-black font-extrabold text-[10px]">CAMPUS HUB</span>
+        <span class="text-zinc-300">Free pickup fee on orders over <b class="text-yellow-400">GH₵ 150.00</b> • Pay via MoMo, Card or at Pickup!</span>
+      </div>
+      <div class="flex items-center gap-4 text-zinc-400 text-[11px]">
+        <span class="hidden md:inline">Promo: <b class="text-yellow-300 font-mono">KDSTUDENT</b> (15% OFF)</span>
+        <span class="text-yellow-400/90 font-semibold">🔒 Secure Campus Pickup</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Main Sticky Header -->
+  <header class="sticky top-0 z-40 bg-[#0c0c10]/95 backdrop-blur-md border-b border-yellow-500/20">
+    <div class="max-w-7xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2 sm:gap-4">
+
+        <!-- Logo -->
+        <a href="index.html" class="flex items-center gap-2.5 flex-shrink-0 group">
+          <div class="w-10 h-10 rounded-xl bg-gold-gradient text-black font-black text-xl flex items-center justify-center shadow-lg shadow-yellow-500/20 group-hover:scale-105 transition">
+            KD
+          </div>
+          <div>
+            <div class="text-base sm:text-xl font-black tracking-tight text-white font-heading leading-tight flex items-center gap-1.5">
+              <span>KD's Business Hub</span>
+              <span class="text-[10px] bg-yellow-400/20 text-yellow-400 px-1.5 py-0.5 rounded border border-yellow-500/30 hidden sm:inline">GH₵</span>
+            </div>
+            <span class="text-[10px] text-zinc-400 block tracking-wider uppercase font-semibold">Campus Marketplace</span>
+          </div>
+        </a>
+
+        <!-- Pickup Point Selector -->
+        <div class="hidden lg:flex items-center gap-2 bg-black/60 border border-yellow-500/30 rounded-xl px-3 py-1.5">
+          <span class="text-xs text-zinc-400">Pickup:</span>
+          <div id="campus-location-selector"></div>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="flex-1 max-w-md hidden md:block">
+          <div class="relative flex items-center">
+            <input type="text" id="search-input" placeholder="Search gadgets, powerbanks, dorm essentials, snacks..." class="w-full bg-[#16161e] border border-yellow-500/30 focus:border-yellow-400 rounded-xl py-2 pl-4 pr-10 text-xs text-white placeholder-zinc-500 focus:outline-none transition">
+            <span class="absolute right-1 w-8 h-8 rounded-lg bg-gold-gradient text-black flex items-center justify-center text-xs font-bold shadow pointer-events-none">🔍</span>
+          </div>
+        </div>
+
+        <!-- Right Quick Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2.5">
+          <select id="currency-select" class="hidden sm:block bg-black/60 text-yellow-400 border border-yellow-500/30 rounded-lg px-2 py-1.5 text-xs font-bold focus:outline-none cursor-pointer">
+            <option value="GHS">GH₵ GHS</option>
+            <option value="USD">$ USD</option>
+            <option value="NGN">₦ NGN</option>
+            <option value="KES">KSh KES</option>
+          </select>
+
+          <!-- Private Item Chats Button -->
+          <button onclick="CustomerChat.openInbox()" class="relative p-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-yellow-500/40 text-zinc-300 hover:text-yellow-400 transition" title="My Private Item Chats">
+            💬
+            <span class="customer-chat-unread-badge hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Wishlist -->
+          <button onclick="App.toggleWishlistFilter()" class="relative p-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-yellow-500/40 text-zinc-300 hover:text-yellow-400 transition" title="Saved Wishlist">
+            ❤️
+            <span class="wishlist-count-badge hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
+          </button>
+
+          <!-- Auth / Token Wallet Slot -->
+          <div id="header-auth-slot"></div>
+
+          <!-- Cart Button -->
+          <button onclick="App.openCartDrawer()" class="relative flex items-center gap-1.5 bg-gold-gradient text-black font-extrabold px-3 py-2 rounded-xl shadow-lg shadow-yellow-500/20 hover:brightness-110 transition">
+            <span>🛒</span>
+            <span class="hidden sm:inline text-xs">Cart</span>
+            <span class="cart-count-badge hidden w-5 h-5 rounded-full bg-black text-yellow-400 text-xs font-black flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Search Bar -->
+      <div class="mt-2.5 md:hidden">
+        <input type="text" oninput="App.searchQuery = this.value.toLowerCase().trim(); App.renderCatalog();" placeholder="Search campus gadgets, dorm essentials..." class="w-full bg-[#16161e] border border-yellow-500/30 rounded-xl py-2 px-3 text-xs text-white placeholder-zinc-500 focus:outline-none">
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. Pickup Point & Order-Before/Receive-At Banner -->
+  <section class="max-w-7xl mx-auto px-4 mt-3 w-full">
+    <div id="campus-delivery-banner"></div>
+  </section>
+
+  <!-- 4. Hero Carousel -->
+  <section class="max-w-7xl mx-auto px-4 mt-4 w-full">
+    <div id="hero-carousel-wrapper" class="relative w-full h-[250px] sm:h-[330px] md:h-[390px] rounded-2xl overflow-hidden border border-yellow-500/30 shadow-2xl bg-zinc-950">
+      <div id="hero-carousel-container" class="relative w-full h-full"></div>
+      <button onclick="HeroSlider.prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-yellow-400 text-white hover:text-black border border-yellow-500/40 flex items-center justify-center text-sm transition shadow-lg" aria-label="Previous Slide">❮</button>
+      <button onclick="HeroSlider.nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-yellow-400 text-white hover:text-black border border-yellow-500/40 flex items-center justify-center text-sm transition shadow-lg" aria-label="Next Slide">❯</button>
+      <div id="carousel-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 flex items-center gap-2 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full border border-zinc-800"></div>
+    </div>
+  </section>
+
+  <!-- 5. Flash Deals Section -->
+  <section id="flash-deals" class="max-w-7xl mx-auto px-4 mt-8 w-full">
+    <div class="glass-panel p-4 sm:p-6 rounded-2xl border border-yellow-500/30 bg-gradient-to-b from-[#161622] to-[#0f0f14]">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-zinc-800 pb-3">
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2 bg-red-600 text-white font-black text-xs uppercase px-3 py-1 rounded-lg tracking-wider shadow">
+            <span>⚡ FLASH DEALS</span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-black text-white font-heading">Campus SuperDeals</h2>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-zinc-400">Ends in:</span>
+          <span class="global-countdown-sync font-mono font-bold text-yellow-400 bg-black/80 px-2.5 py-1 rounded border border-yellow-500/30">02h : 15m : 00s</span>
+        </div>
+      </div>
+      <div id="flash-deals-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+    </div>
+  </section>
+
+  <!-- 6. Category Filter Pills -->
+  <section class="max-w-7xl mx-auto px-4 mt-8 w-full">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="text-base font-extrabold text-white font-heading">Browse by Category</h3>
+      <span id="catalog-count" class="text-xs text-zinc-400 font-medium">0 items</span>
+    </div>
+    <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-2"></div>
+  </section>
+
+  <!-- 7. Main Product Catalog Grid -->
+  <section id="catalog" class="max-w-7xl mx-auto px-4 mt-4 mb-16 flex-1 w-full">
+    <div class="flex items-center justify-between gap-3 mb-4 bg-zinc-950/60 p-3 rounded-xl border border-zinc-800">
+      <span class="text-xs text-zinc-300 font-semibold">Tap any item to see Pickup Availability, Delivery Countdown & Private Chat</span>
+      <div class="flex items-center gap-2">
+        <label class="text-xs text-zinc-400 hidden sm:inline">Sort:</label>
+        <select onchange="App.setSort(this.value)" class="bg-[#14141c] text-white border border-zinc-700 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-yellow-400 cursor-pointer">
+          <option value="featured">Featured Deals</option>
+          <option value="low">Price: Low to High</option>
+          <option value="high">Price: High to Low</option>
+          <option value="rating">Highest Rated</option>
+        </select>
+      </div>
+    </div>
+    <div id="catalog-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+  </section>
+
+  <!-- 8. Trust Highlights -->
+  <section class="border-t border-zinc-800 bg-zinc-950/80 py-10 px-4">
+    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+      <div class="p-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">📍</div>
+        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Campus Pickup Points</h4>
+        <p class="text-[11px] text-zinc-400">Select your preferred pickup point and spot ready-stocked items.</p>
+      </div>
+      <div class="p-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">💳</div>
+        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Paystack GH₵ Checkout</h4>
+        <p class="text-[11px] text-zinc-400">MTN MoMo, Telecel, AirtelTigo, Cards or Pay at Pickup.</p>
+      </div>
+      <div class="p-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">🪙</div>
+        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">KD Reward Tokens</h4>
+        <p class="text-[11px] text-zinc-400">Earn tokens from KD and redeem them on eligible items.</p>
+      </div>
+      <div class="p-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">🔒</div>
+        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Private Per-Item Chat</h4>
+        <p class="text-[11px] text-zinc-400">Message KD directly on any item—completely private to you.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Slide-Over Cart Drawer -->
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] bg-[#121218] border-l border-yellow-500/30 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+    <div class="p-4 bg-black/60 border-b border-zinc-800 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">🛒</span>
+        <h4 class="font-bold text-white text-base">Your Shopping Cart</h4>
+      </div>
+      <button onclick="App.closeCartDrawer()" class="text-zinc-400 hover:text-white p-1 text-lg">✕</button>
+    </div>
+
+    <div id="cart-drawer-items" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+
+    <div class="p-4 bg-black/40 border-t border-zinc-800">
+      <div class="flex gap-2">
+        <input type="text" id="coupon-input" placeholder="Promo code (e.g. KDSTUDENT)" class="flex-1 bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white uppercase focus:outline-none">
+        <button onclick="App.applyCoupon()" class="px-3 py-2 bg-yellow-400/20 hover:bg-yellow-400 text-yellow-300 hover:text-black font-bold text-xs rounded-xl border border-yellow-400/40 transition">Apply</button>
+      </div>
+    </div>
+
+    <div class="p-4 bg-zinc-950 border-t border-yellow-500/20 space-y-2">
+      <div class="flex justify-between text-xs text-zinc-400">
+        <span>Subtotal:</span>
+        <span id="cart-subtotal" class="text-white font-semibold">GH₵ 0.00</span>
+      </div>
+      <div class="flex justify-between text-xs text-zinc-400">
+        <span>Pickup Point Fee:</span>
+        <span id="cart-delivery-fee" class="text-yellow-400 font-semibold">GH₵ 0.00</span>
+      </div>
+      <div id="cart-discount-row" class="hidden flex justify-between text-xs text-emerald-400">
+        <span>Promo Discount:</span>
+        <span id="cart-discount-val">-GH₵ 0.00</span>
+      </div>
+      <div id="cart-token-row" class="hidden flex justify-between text-xs text-yellow-300">
+        <span>Token Discount:</span>
+        <span id="cart-token-val">-GH₵ 0.00</span>
+      </div>
+      <div class="flex justify-between text-sm font-bold text-white pt-2 border-t border-zinc-800">
+        <span>Total Amount:</span>
+        <span id="cart-total" class="text-yellow-400 text-base font-black font-heading">GH₵ 0.00</span>
+      </div>
+
+      <button onclick="App.openCheckoutModal()" class="w-full mt-3 py-3 bg-gold-gradient text-black font-extrabold text-sm rounded-xl shadow-lg shadow-yellow-500/20 hover:brightness-110 transition">
+        Proceed to Checkout
+      </button>
+    </div>
+  </div>
+
+  <!-- 10. Footer -->
+  <footer class="bg-black border-t border-zinc-900 py-8 px-4 text-xs text-zinc-500">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-yellow-400 text-black font-bold flex items-center justify-center text-xs">KD</div>
+        <span class="text-white font-bold">KD's Business Hub</span>
+        <span>• Ghana Campus Marketplace</span>
+      </div>
+      <div>
+        <span>Accepted: Mobile Money (MTN, Telecel, AirtelTigo), Cards via Paystack & Pay at Pickup.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <button onclick="Auth.openAccountModal()" class="text-yellow-400 hover:underline">My Account & Orders</button>
+        <span>© 2026 KD's Business Hub</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Core Scripts -->
+  <script src="js/env.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/delivery-timer.js"></script>
+  <script src="js/slider.js"></script>
+  <script src="js/popup.js"></script>
+  <script src="js/chat.js"></script>
+  <script src="js/paystack-integration.js"></script>
+  <script src="js/app.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      await window.Auth.init();
+      await window.DeliveryTimer.init();
+      await window.HeroSlider.init();
+      await window.PromoPopup.init();
+      await window.CustomerChat.init();
+      await window.App.init();
+    });
+  </script>
+</body>
+</html>

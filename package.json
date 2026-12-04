@@ -1,0 +1,24 @@
+{
+  "name": "kds-business-hub",
+  "version": "1.0.0",
+  "description": "KD's Business Hub — Black & Gold Campus E-Commerce Platform inspired by AliExpress and Jumia",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 3000",
+    "serve": "serve .",
+    "dev": "python -m http.server 3000"
+  },
+  "keywords": [
+    "ecommerce",
+    "marketplace",
+    "campus-store",
+    "aliexpress-style",
+    "jumia-style",
+    "paystack",
+    "supabase",
+    "vercel",
+    "black-and-gold"
+  ],
+  "author": "KD's Business Hub",
+  "license": "MIT"
+}

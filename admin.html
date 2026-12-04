@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KD's Business Hub | Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-[#0a0a0c] text-white min-h-screen flex flex-col antialiased">
+
+  <!-- Unified Owner Account Gate (Unlocks automatically when signed in as Admin) -->
+  <div id="admin-lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070709]/95 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-[#14141a] border border-yellow-500/40 rounded-2xl p-6 shadow-2xl text-center">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-gold-gradient text-black font-black text-xl flex items-center justify-center mb-3">KD</div>
+      <h1 class="text-lg font-black text-white font-heading">KD's Business Hub — Owner Sign In</h1>
+      <p id="admin-gate-subtitle" class="text-xs text-zinc-400 mt-1 mb-5">Sign in with your Admin account to access the dashboard.</p>
+
+      <div id="admin-denied-box" class="hidden mb-4 p-3 rounded-xl bg-red-950/40 border border-red-500/40 text-xs text-red-300 space-y-2">
+        <div id="admin-denied-text">Signed in as a customer account. Admin privileges required.</div>
+        <button onclick="AdminApp.signOutAdmin()" class="px-3 py-1.5 bg-red-600 text-white font-bold rounded-lg text-[11px]">Sign Out & Switch Account</button>
+      </div>
+
+      <form id="admin-login-form" onsubmit="AdminApp.loginAdmin(event)" class="space-y-3 text-left">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Admin Email</label>
+          <input type="email" id="admin-login-email" required placeholder="admin@kdsbusinesshub.com" class="w-full bg-black/70 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Password / PIN</label>
+          <input type="password" id="admin-login-password" required placeholder="Enter password or PIN" class="w-full bg-black/70 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
+        </div>
+        <div id="admin-login-error" class="hidden text-xs text-red-400"></div>
+        <button type="submit" class="w-full py-3 bg-gold-gradient text-black font-black text-xs rounded-xl">Sign In to Admin Dashboard</button>
+      </form>
+      <a href="index.html" class="inline-block mt-4 text-xs text-zinc-400 hover:text-yellow-400">← Back to Storefront</a>
+    </div>
+  </div>
+
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-40 bg-[#0d0d12]/95 backdrop-blur-md border-b border-yellow-500/20 px-4 py-3">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gold-gradient text-black font-black flex items-center justify-center">KD</div>
+        <div>
+          <h1 class="text-base font-black text-white font-heading">KD's Business Hub — Admin</h1>
+          <p class="text-[11px] text-zinc-400" id="admin-mode-indicator">Storage Mode: Local Preview</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-yellow-300">
+          🛍️ View Live Store
+        </a>
+        <button onclick="AdminApp.signOutAdmin()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+    <!-- Quick Overview Stats -->
+    <div id="admin-stats-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex items-center gap-2 overflow-x-auto pb-2">
+      <button class="admin-tab-btn" data-tab="products">📦 Products & Flash Deals</button>
+      <button class="admin-tab-btn" data-tab="pickup">📍 Pickup Points & Delivery Time</button>
+      <button class="admin-tab-btn" data-tab="orders">🧾 Orders</button>
+      <button class="admin-tab-btn" data-tab="tokens">🪙 Customer Tokens</button>
+      <button class="admin-tab-btn" data-tab="chats">
+        💬 Item Chats
+        <span id="admin-chat-count" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">0</span>
+      </button>
+      <button class="admin-tab-btn" data-tab="marketing">🖼️ Banners & Pop-up</button>
+      <button class="admin-tab-btn" data-tab="settings">🔑 Paystack & Supabase</button>
+    </div>
+
+    <!-- PANEL 1: PRODUCTS & FLASH DEALS (ADD + FULL EDIT) -->
+    <section id="panel-products" class="admin-panel space-y-6">
+      <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="product-form-heading" class="text-base font-black text-white font-heading">Add New Item</h2>
+          <button id="cancel-edit-product-btn" onclick="AdminApp.resetProductForm()" class="hidden px-3 py-1.5 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white">
+            ✕ Cancel Edit
+          </button>
+        </div>
+
+        <form onsubmit="AdminApp.handleSaveProduct(event)" class="space-y-4">
+          <input type="hidden" id="prod-id">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Item Title *</label>
+              <input type="text" id="prod-title" required placeholder="e.g. Anker 20000mAh Powerbank" class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Category *</label>
+              <select id="prod-cat" class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+                <option value="Campus Tech">Campus Tech</option>
+                <option value="Dorm Essentials">Dorm Essentials</option>
+                <option value="Campus Fashion">Campus Fashion</option>
+                <option value="Snacks & Drinks">Snacks & Drinks</option>
+                <option value="Books & Stationery">Books & Stationery</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Variants (comma separated)</label>
+              <input type="text" id="prod-variants" placeholder="e.g. Black, Gold, 64GB" class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Selling Price (GH₵) *</label>
+              <input type="number" step="0.01" id="prod-price" required placeholder="95.00" class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Original Price (GH₵)</label>
+              <input type="number" step="0.01" id="prod-orig-price" placeholder="150.00" class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Stock Qty *</label>
+              <input type="number" id="prod-stock" required value="15" class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Flash Claimed %</label>
+              <input type="number" min="0" max="100" id="prod-claimed" value="65" class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Main Image URL *</label>
+              <input type="url" id="prod-img" required placeholder="https://..." class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Extra Gallery Image URLs (comma separated)</label>
+              <input type="text" id="prod-gallery" placeholder="https://..., https://..." class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Description</label>
+            <textarea id="prod-desc" rows="2" placeholder="Product details, specs, campus benefits..." class="w-full bg-black/60 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white focus:outline-none"></textarea>
+          </div>
+
+          <!-- Flash Deal, Pickup Stock & Token Settings -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <!-- Flash Deal Box -->
+            <div class="p-3.5 rounded-xl bg-black/50 border border-zinc-800 space-y-2.5">
+              <label class="flex items-center gap-2 text-xs font-bold text-yellow-400 cursor-pointer">
+                <input type="checkbox" id="prod-flash" class="accent-yellow-400">
+                <span>⚡ Feature in Flash Deals</span>
+              </label>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Flash Deal End Date/Time</label>
+                <input type="datetime-local" id="prod-flash-end" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              </div>
+              <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
+                <input type="checkbox" id="prod-active" checked class="accent-yellow-400">
+                <span>Visible in Storefront</span>
+              </label>
+            </div>
+
+            <!-- Available at Pickup Points Box -->
+            <div class="p-3.5 rounded-xl bg-black/50 border border-zinc-800 space-y-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-emerald-400 cursor-pointer">
+                <input type="checkbox" id="prod-pickup-avail" class="accent-emerald-400">
+                <span>📍 Available at Pickup Points</span>
+              </label>
+              <p class="text-[10px] text-zinc-400">Select which specific pickup points already have this item:</p>
+              <div id="prod-pickup-checkboxes" class="space-y-1 max-h-28 overflow-y-auto pr-1 text-xs"></div>
+            </div>
+
+            <!-- Token Discount Box -->
+            <div class="p-3.5 rounded-xl bg-black/50 border border-zinc-800 space-y-2">
+              <label class="flex items-center gap-2 text-xs font-bold text-yellow-300 cursor-pointer">
+                <input type="checkbox" id="prod-token-eligible" class="accent-yellow-400">
+                <span>🪙 Allow KD Token Discount</span>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] text-zinc-400 mb-1">Tokens Needed</label>
+                  <input type="number" min="0" id="prod-tokens-req" value="15" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                </div>
+                <div>
+                  <label class="block text-[10px] text-zinc-400 mb-1">Discount (GH₵)</label>
+                  <input type="number" step="0.01" min="0" id="prod-token-disc" value="15" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Per-Item Custom Delivery Time System -->
+          <div class="p-4 rounded-xl bg-black/50 border border-yellow-500/30 space-y-3">
+            <label class="flex items-center gap-2 text-xs font-bold text-yellow-400 cursor-pointer">
+              <input type="checkbox" id="prod-custom-delivery" onchange="AdminApp.toggleProductDeliveryFields()" class="accent-yellow-400">
+              <span>⏰ Use Custom Delivery Time System for This Item</span>
+            </label>
+            <p class="text-[11px] text-zinc-400">Leave unchecked to use the Store Default Schedule, or check to give this specific item its own Countdown, Date, or Constant delivery timing.</p>
+
+            <div id="prod-custom-delivery-wrap" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-zinc-800">
+              <div class="space-y-2">
+                <span class="block text-[11px] font-bold text-yellow-400 uppercase">"Order Before" Time (This Item)</span>
+                <select id="prod-ob-mode" onchange="AdminApp.toggleProductSlotFields('ob')" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <option value="countdown">Live Countdown</option>
+                  <option value="date">Specific Date & Time</option>
+                  <option value="constant">Constant Text</option>
+                </select>
+                <div id="prod-ob-countdown-wrap" class="grid grid-cols-2 gap-2">
+                  <input type="number" min="0" id="prod-ob-hours" value="1" placeholder="Hours" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" max="59" id="prod-ob-mins" value="30" placeholder="Minutes" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+                <div id="prod-ob-datetime-wrap">
+                  <input type="datetime-local" id="prod-ob-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+                <div id="prod-ob-constant-wrap" class="hidden">
+                  <input type="text" id="prod-ob-constant" placeholder="e.g. 3:00 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <span class="block text-[11px] font-bold text-yellow-300 uppercase">"Receive It At" Time (This Item)</span>
+                <select id="prod-ra-mode" onchange="AdminApp.toggleProductSlotFields('ra')" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <option value="constant">Constant Text</option>
+                  <option value="date">Specific Date & Time</option>
+                  <option value="countdown">Live Countdown</option>
+                </select>
+                <div id="prod-ra-countdown-wrap" class="hidden grid grid-cols-2 gap-2">
+                  <input type="number" min="0" id="prod-ra-hours" value="2" placeholder="Hours" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" max="59" id="prod-ra-mins" value="0" placeholder="Minutes" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+                <div id="prod-ra-datetime-wrap" class="hidden">
+                  <input type="datetime-local" id="prod-ra-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+                <div id="prod-ra-constant-wrap">
+                  <input type="text" id="prod-ra-constant" placeholder="e.g. 5:00 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <button id="save-product-btn" type="submit" class="px-6 py-3 bg-gold-gradient text-black font-black text-xs rounded-xl shadow-lg shadow-yellow-500/20">
+            + Add Product to Catalog
+          </button>
+        </form>
+      </div>
+
+      <!-- Existing Products Table -->
+      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <h3 class="text-sm font-black text-white font-heading">All Store Items (Edit, Flash Deal & Pickup Controls)</h3>
+          <div class="flex items-center gap-2">
+            <select id="admin-prod-filter" onchange="AdminApp.renderProductManager()" class="bg-black/60 border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              <option value="all">All Items</option>
+              <option value="flash">Flash Deals Only</option>
+              <option value="pickup">Available at Pickup Points</option>
+              <option value="tokens">Token Discount Items</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-zinc-800 text-[11px] uppercase text-zinc-400">
+                <th class="py-2 px-3">Item</th>
+                <th class="py-2 px-3">Price (GH₵)</th>
+                <th class="py-2 px-3">Stock</th>
+                <th class="py-2 px-3">Flash Deal</th>
+                <th class="py-2 px-3">Pickup Ready</th>
+                <th class="py-2 px-3">Delivery System</th>
+                <th class="py-2 px-3">Tokens</th>
+                <th class="py-2 px-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="admin-products-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: PICKUP POINTS & DELIVERY TIME RULES -->
+    <section id="panel-pickup" class="admin-panel hidden space-y-6">
+      <!-- Order Before / Receive At Settings -->
+      <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+        <h2 class="text-base font-black text-white font-heading mb-1">"Order Before ... to Receive It At ..." Settings</h2>
+        <p class="text-xs text-zinc-400 mb-4">Choose independently whether each time displays as a <b>Live Countdown</b>, a <b>Specific Date/Time</b>, or a <b>Constant Text</b>.</p>
+
+        <div id="admin-delivery-preview" class="mb-5 p-3.5 rounded-xl bg-black/70 border border-yellow-500/40 text-xs text-zinc-200"></div>
+
+        <form onsubmit="AdminApp.saveDeliverySettings(event)" class="space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Order Before Slot -->
+            <div class="p-4 rounded-xl bg-black/50 border border-zinc-800 space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-yellow-400">1. "Order Before" Time</h4>
+              <div>
+                <label class="block text-xs text-zinc-300 mb-1">Display Mode</label>
+                <select id="ob-mode" onchange="AdminApp.toggleTimeSlotFields('ob')" class="w-full bg-[#121218] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="countdown">Live Countdown</option>
+                  <option value="date">Specific Date & Time</option>
+                  <option value="constant">Constant / Fixed Text</option>
+                </select>
+              </div>
+              <div id="ob-countdown-wrap" class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] text-zinc-400 mb-1">Rolling Hours</label>
+                  <input type="number" min="0" id="ob-hours" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-zinc-400 mb-1">Rolling Minutes</label>
+                  <input type="number" min="0" max="59" id="ob-mins" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+              </div>
+              <div id="ob-datetime-wrap">
+                <label class="block text-[11px] text-zinc-400 mb-1">Target Date & Time (for Date mode, or exact Countdown target)</label>
+                <input type="datetime-local" id="ob-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              </div>
+              <div id="ob-constant-wrap">
+                <label class="block text-[11px] text-zinc-400 mb-1">Constant Text</label>
+                <input type="text" id="ob-constant" placeholder="e.g. 4:00 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              </div>
+            </div>
+
+            <!-- Receive At Slot -->
+            <div class="p-4 rounded-xl bg-black/50 border border-zinc-800 space-y-3">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">2. "Receive It At" Time</h4>
+              <div>
+                <label class="block text-xs text-zinc-300 mb-1">Display Mode</label>
+                <select id="ra-mode" onchange="AdminApp.toggleTimeSlotFields('ra')" class="w-full bg-[#121218] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                  <option value="constant">Constant / Fixed Text</option>
+                  <option value="date">Specific Date & Time</option>
+                  <option value="countdown">Live Countdown</option>
+                </select>
+              </div>
+              <div id="ra-countdown-wrap" class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] text-zinc-400 mb-1">Rolling Hours</label>
+                  <input type="number" min="0" id="ra-hours" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+                <div>
+                  <label class="block text-[11px] text-zinc-400 mb-1">Rolling Minutes</label>
+                  <input type="number" min="0" max="59" id="ra-mins" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                </div>
+              </div>
+              <div id="ra-datetime-wrap">
+                <label class="block text-[11px] text-zinc-400 mb-1">Target Date & Time (for Date mode, or exact Countdown target)</label>
+                <input type="datetime-local" id="ra-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              </div>
+              <div id="ra-constant-wrap">
+                <label class="block text-[11px] text-zinc-400 mb-1">Constant Text</label>
+                <input type="text" id="ra-constant" placeholder="e.g. 5:30 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+              </div>
+            </div>
+          </div>
+
+          <div class="max-w-xs">
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Free Pickup Fee Threshold (GH₵)</label>
+            <input type="number" step="0.01" id="admin-free-threshold" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+          </div>
+
+          <button type="submit" class="px-6 py-2.5 bg-gold-gradient text-black font-black text-xs rounded-xl">
+            Save Delivery Time Rules
+          </button>
+        </form>
+      </div>
+
+      <!-- Pickup Points Manager -->
+      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-black text-white font-heading">Manage Campus Pickup Points</h3>
+          <button id="cancel-edit-pp-btn" onclick="AdminApp.resetPickupForm()" class="hidden px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-300">✕ Cancel Edit</button>
+        </div>
+
+        <form onsubmit="AdminApp.handleSavePickupPoint(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 bg-black/50 p-4 rounded-xl border border-zinc-800">
+          <input type="hidden" id="pp-id">
+          <div class="md:col-span-2">
+            <label class="block text-[11px] text-zinc-400 mb-1">Pickup Point Name *</label>
+            <input type="text" id="pp-name" required placeholder="e.g. Main Campus Gate Hub" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] text-zinc-400 mb-1">Landmark / Location</label>
+            <input type="text" id="pp-landmark" placeholder="e.g. Near Security Post" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Pickup Fee (GH₵)</label>
+            <input type="number" step="0.01" min="0" id="pp-fee" value="0" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+          </div>
+          <div>
+            <label class="block text-[11px] text-zinc-400 mb-1">Hours</label>
+            <input type="text" id="pp-hours" value="8:00 AM - 8:00 PM" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+          </div>
+          <div class="md:col-span-4">
+            <label class="block text-[11px] text-zinc-400 mb-1">Instructions</label>
+            <input type="text" id="pp-instructions" placeholder="e.g. Show Order Code at booth" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+          </div>
+          <div class="flex items-center gap-2 pt-4">
+            <label class="flex items-center gap-1.5 text-xs text-zinc-300">
+              <input type="checkbox" id="pp-active" checked class="accent-yellow-400">
+              <span>Active</span>
+            </label>
+          </div>
+          <div class="pt-3">
+            <button id="save-pp-btn" type="submit" class="w-full py-2 bg-gold-gradient text-black font-black text-xs rounded-lg">+ Save Point</button>
+          </div>
+        </form>
+
+        <div id="admin-pickup-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: ORDERS -->
+    <section id="panel-orders" class="admin-panel hidden">
+      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 overflow-x-auto">
+        <h2 class="text-base font-black text-white font-heading mb-4">Customer Orders & Pickup Fulfillment</h2>
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-zinc-800 text-[11px] uppercase text-zinc-400">
+              <th class="py-2 px-3">Order Code</th>
+              <th class="py-2 px-3">Customer</th>
+              <th class="py-2 px-3">Pickup Point</th>
+              <th class="py-2 px-3">WhatsApp</th>
+              <th class="py-2 px-3">Total (GH₵)</th>
+              <th class="py-2 px-3">Payment</th>
+              <th class="py-2 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="admin-orders-list"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PANEL 4: CUSTOMER TOKENS -->
+    <section id="panel-tokens" class="admin-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+          <h2 class="text-base font-black text-white font-heading mb-1">Award KD Reward Tokens</h2>
+          <p class="text-xs text-zinc-400 mb-4">Award tokens to any customer account so they can redeem discounts on token-eligible items.</p>
+          <form onsubmit="AdminApp.handleAwardTokens(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Pick Registered Customer (Optional)</label>
+              <select id="token-customer-select" onchange="if(this.value) document.getElementById('token-customer-email').value = this.value" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="">-- Select customer --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Customer Email *</label>
+              <input type="email" id="token-customer-email" required placeholder="customer@campus.edu.gh" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Tokens to Award *</label>
+                <input type="number" id="token-amount" required value="20" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-zinc-300 mb-1">Reason / Note</label>
+                <input type="text" id="token-note" value="Loyalty Reward from KD" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+              </div>
+            </div>
+            <button type="submit" class="w-full py-3 bg-gold-gradient text-black font-black text-xs rounded-xl">
+              🪙 Award Tokens to Customer
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5">
+          <h3 class="text-sm font-black text-white font-heading mb-3">Registered Customers & Token Balances</h3>
+          <div id="admin-customers-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5">
+        <h3 class="text-sm font-black text-white font-heading mb-3">Token Award & Redemption History</h3>
+        <div id="admin-token-tx-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 5: PRIVATE PER-ITEM CUSTOMER CHATS -->
+    <section id="panel-chats" class="admin-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-[#14141a] border border-zinc-800 rounded-2xl p-4 min-h-[500px]">
+        <div class="border-b lg:border-b-0 lg:border-r border-zinc-800 pb-3 lg:pb-0 lg:pr-4">
+          <h2 class="text-sm font-black text-white font-heading mb-3">Private Customer Item Chats</h2>
+          <div id="admin-chat-threads" class="space-y-2 max-h-[440px] overflow-y-auto"></div>
+        </div>
+        <div class="lg:col-span-2 flex flex-col justify-between bg-[#0d0d12] rounded-xl border border-zinc-800 p-4" id="admin-chat-detail">
+          <div class="text-center text-xs text-zinc-500 my-auto">Select a customer item chat on the left to read messages and reply privately.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 6: BANNERS & PROMO POP-UP -->
+    <section id="panel-marketing" class="admin-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-black text-white font-heading">Hero Carousel Slides</h3>
+          <form onsubmit="AdminApp.handleAddSlide(event)" class="space-y-2.5 bg-black/50 p-3.5 rounded-xl border border-zinc-800">
+            <input type="text" id="slide-title" required placeholder="Slide Title" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+            <input type="text" id="slide-subtitle" placeholder="Subtitle" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+            <input type="url" id="slide-img" required placeholder="Banner Image URL" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="slide-badge" placeholder="Badge (e.g. 🔥 HOT)" class="bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+              <input type="text" id="slide-btn" placeholder="Button text (Shop Now)" class="bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+            </div>
+            <button type="submit" class="w-full py-2 bg-gold-gradient text-black font-black text-xs rounded-lg">+ Add Slide</button>
+          </form>
+          <div id="admin-slides-list" class="space-y-2"></div>
+        </div>
+
+        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-3">
+          <h3 class="text-base font-black text-white font-heading">Promo Pop-up Banner</h3>
+          <form onsubmit="AdminApp.savePromoConfig(event)" class="space-y-3">
+            <label class="flex items-center gap-2 text-xs font-bold text-yellow-400">
+              <input type="checkbox" id="promo-active" class="accent-yellow-400">
+              <span>Show Promo Pop-up on Store Visit</span>
+            </label>
+            <input type="text" id="promo-badge" placeholder="Badge text" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            <input type="text" id="promo-title" placeholder="Title" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            <textarea id="promo-desc" rows="2" placeholder="Description" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
+            <input type="url" id="promo-img" placeholder="Promo Image URL" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="promo-code" placeholder="Coupon Code" class="bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white uppercase">
+              <input type="text" id="promo-btn-text" placeholder="Button Text" class="bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            </div>
+            <button type="submit" class="w-full py-2.5 bg-gold-gradient text-black font-black text-xs rounded-xl">Save Promo Pop-up</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 7: PAYSTACK, SUPABASE & SECURITY SETTINGS -->
+    <section id="panel-settings" class="admin-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+          <h2 class="text-base font-black text-white font-heading mb-1">Paystack & Supabase Keys</h2>
+          <p class="text-xs text-zinc-400 mb-4">Connect your live Paystack & Supabase project keys right here (or via Vercel environment variables).</p>
+          <form onsubmit="AdminApp.savePlatformSettings(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Paystack Public Key (`pk_test_...` or `pk_live_...`)</label>
+              <input type="text" id="cfg-paystack-key" placeholder="pk_live_xxxxxxxx" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Supabase Project URL</label>
+              <input type="url" id="cfg-supabase-url" placeholder="https://xyzcompany.supabase.co" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Supabase Anon Public Key</label>
+              <input type="text" id="cfg-supabase-anon" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Default Store Currency</label>
+              <select id="cfg-currency" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <option value="GHS">Ghana Cedis (GH₵ / GHS)</option>
+                <option value="USD">US Dollars ($ USD)</option>
+                <option value="NGN">Nigerian Naira (₦ NGN)</option>
+              </select>
+            </div>
+            <button type="submit" class="w-full py-3 bg-gold-gradient text-black font-black text-xs rounded-xl">
+              Save Paystack & Supabase Configuration
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-4">
+          <h3 class="text-base font-black text-white font-heading">Admin Account Access</h3>
+          <p class="text-xs text-zinc-400">Your Admin Dashboard unlocks automatically whenever you sign in with an account marked as Admin (<code class="text-yellow-300">is_admin = true</code> in Supabase <code class="text-yellow-300">profiles</code>, or <code class="text-yellow-300">admin@kdsbusinesshub.com</code> in Local Preview). Customers never see the Admin Dashboard link.</p>
+          <form onsubmit="AdminApp.handleChangeAdminPassword(event)" class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Update Current Admin Password / PIN (min 4 chars)</label>
+              <input type="password" id="cfg-new-admin-password" required minlength="4" placeholder="Enter new Admin password/PIN" class="w-full bg-black/60 border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+            </div>
+            <button type="submit" class="px-5 py-2.5 bg-zinc-800 hover:bg-zinc-700 text-yellow-300 font-bold text-xs rounded-xl">
+              Update Admin Password
+            </button>
+          </form>
+
+          <div class="pt-4 border-t border-zinc-800 text-xs text-zinc-400 space-y-1.5">
+            <div class="font-bold text-white">Setup Guides in Project Folder:</div>
+            <p>• <code class="text-yellow-300">PAYSTACK_GUIDE.md</code> — Paystack Ghana MoMo & Card setup</p>
+            <p>• <code class="text-yellow-300">SUPABASE_GUIDE.md</code> — Database schema, Auth & Forgot PIN</p>
+            <p>• <code class="text-yellow-300">VERCEL_DEPLOYMENT_GUIDE.md</code> — Free Vercel hosting</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/env.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/admin.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.AdminApp.init();
+    });
+  </script>
+</body>
+</html>

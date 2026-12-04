@@ -1,0 +1,203 @@
+/* ==========================================================================
+   KD'S BUSINESS HUB — BLACK & GOLD LUXURY THEME
+   Inspired by AliExpress & Jumia with High-Contrast Campus Styling
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Cinzel:wght@600;700;800&display=swap');
+
+:root {
+  --bg-dark: #0B0B0E;
+  --bg-card: #131318;
+  --bg-card-hover: #1A1A22;
+  --bg-surface: #1E1E28;
+  --gold-primary: #D4AF37;
+  --gold-light: #F5DE7B;
+  --gold-bright: #F59E0B;
+  --gold-dark: #8C6F1E;
+  --gold-glow: rgba(212, 175, 55, 0.25);
+  --border-gold: rgba(212, 175, 55, 0.2);
+  --border-subtle: #272732;
+  --text-main: #FFFFFF;
+  --text-muted: #9CA3AF;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+  overflow-x: hidden;
+}
+
+.brand-font {
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.05em;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #0B0B0E;
+}
+::-webkit-scrollbar-thumb {
+  background: #2D2D3A;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--gold-primary);
+}
+
+/* Gold Gradient Accents */
+.text-gradient-gold {
+  background: linear-gradient(135deg, #FFE794 0%, #D4AF37 50%, #AA820A 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.bg-gradient-gold {
+  background: linear-gradient(135deg, #F5D365 0%, #D4AF37 50%, #B8860B 100%);
+}
+
+.bg-gradient-gold-dark {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(184, 134, 11, 0.05) 100%);
+}
+
+.border-gold-glow {
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 0 15px rgba(212, 175, 55, 0.08);
+}
+
+.border-gold-glow:hover {
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
+}
+
+/* Glowing Buttons */
+.btn-gold {
+  background: linear-gradient(135deg, #F3D063 0%, #D4AF37 50%, #B8860B 100%);
+  color: #0B0B0E;
+  font-weight: 700;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+}
+.btn-gold:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.55);
+  filter: brightness(1.08);
+}
+.btn-gold:active {
+  transform: translateY(0);
+}
+
+.btn-gold-outline {
+  border: 1.5px solid var(--gold-primary);
+  color: var(--gold-primary);
+  background: transparent;
+  transition: all 0.25s ease;
+}
+.btn-gold-outline:hover {
+  background: var(--gold-primary);
+  color: #0B0B0E;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.3);
+}
+
+/* Flash Sale Countdown Pill */
+.countdown-box {
+  background: #1B1B24;
+  border: 1px solid #2D2D3D;
+  color: #FFE57F;
+  font-weight: 800;
+  border-radius: 6px;
+  min-width: 32px;
+  text-align: center;
+  padding: 4px 6px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+}
+
+/* AliExpress Style Progress Bar */
+.progress-aliexpress {
+  height: 6px;
+  border-radius: 999px;
+  background: #272733;
+  overflow: hidden;
+  position: relative;
+}
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #F59E0B, #EF4444);
+  transition: width 0.4s ease;
+}
+
+/* Product Card Animation */
+.product-card {
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  background-color: var(--bg-card);
+  border: 1px solid #1E1E28;
+}
+.product-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--gold-primary);
+  box-shadow: 0 12px 28px -6px rgba(0, 0, 0, 0.7), 0 0 16px rgba(212, 175, 55, 0.18);
+}
+
+/* Custom Badges */
+.badge-superdeal {
+  background: linear-gradient(135deg, #EF4444, #B91C1C);
+  color: #FFFFFF;
+}
+.badge-hot {
+  background: linear-gradient(135deg, #F97316, #C2410C);
+  color: #FFFFFF;
+}
+.badge-campus {
+  background: linear-gradient(135deg, #D4AF37, #855800);
+  color: #0B0B0E;
+  font-weight: 800;
+}
+.badge-bestseller {
+  background: linear-gradient(135deg, #8B5CF6, #6D28D9);
+  color: #FFFFFF;
+}
+.badge-custom {
+  background: linear-gradient(135deg, #10B981, #047857);
+  color: #FFFFFF;
+}
+
+/* Cancelled / Strikethrough Discount Style */
+.price-cancelled {
+  text-decoration: line-through;
+  color: #71717A;
+  font-size: 0.85em;
+  margin-right: 6px;
+}
+
+/* Modal Backdrop */
+.modal-backdrop {
+  background: rgba(5, 5, 8, 0.82);
+  backdrop-filter: blur(6px);
+}
+
+/* Shimmer Loading Effect */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, #181822 25%, #242434 50%, #181822 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite;
+}
+
+/* Order Timeline */
+.timeline-step.active .timeline-dot {
+  background-color: var(--gold-primary);
+  box-shadow: 0 0 12px var(--gold-primary);
+  border-color: #FFE57F;
+}
+.timeline-step.active .timeline-line {
+  background-color: var(--gold-primary);
+}
