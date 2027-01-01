@@ -118,10 +118,11 @@ window.AdminApp = {
   switchTab(tabId) {
     this.currentTab = tabId;
     document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
-      if (btn.dataset.tab === tabId) {
-        btn.className = "admin-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl bg-yellow-400 text-black font-extrabold text-xs shadow-md whitespace-nowrap";
-      } else {
-        btn.className = "admin-tab-btn flex items-center gap-2 px-4 py-2.5 rounded-xl text-zinc-400 hover:text-white hover:bg-zinc-800 text-xs font-semibold transition whitespace-nowrap";
+      const active = btn.dataset.tab === tabId;
+      btn.classList.toggle("active", active);
+      if (active) {
+        const title = document.getElementById("admin-page-title");
+        if (title) title.textContent = btn.querySelector(".nav-label").textContent;
       }
     });
     document.querySelectorAll(".admin-panel").forEach((p) => {
@@ -146,25 +147,30 @@ window.AdminApp = {
       badge.textContent = unreadChats;
       badge.classList.toggle("hidden", unreadChats === 0);
     }
+    const bell = document.getElementById("admin-bell-count");
+    if (bell) {
+      bell.textContent = unreadChats;
+      bell.classList.toggle("hidden", unreadChats === 0);
+    }
 
     const grid = document.getElementById("admin-stats-grid");
     if (!grid) return;
 
     const cards = [
-      { label: "Total Revenue", val: `GH₵ ${revenue.toFixed(2)}`, sub: `${orders.length} orders`, color: "text-yellow-400" },
-      { label: "Store Items", val: products.length, sub: `${flashCount} on Flash Deal`, color: "text-white" },
-      { label: "Pickup Ready Items", val: products.filter((p) => p.available_at_pickup).length, sub: "Stocked at points", color: "text-emerald-400" },
-      { label: "Pickup Points", val: pickupPts.filter((p) => p.active !== false).length, sub: `${pickupPts.length} total`, color: "text-yellow-300" },
-      { label: "Unread Item Chats", val: unreadChats, sub: `${chats.length} total threads`, color: unreadChats > 0 ? "text-red-400" : "text-zinc-300" }
+      { icon: "money", tint: "orange", label: "Total revenue", val: `GH₵ ${revenue.toFixed(2)}`, sub: `${orders.length} orders` },
+      { icon: "box", tint: "blue", label: "Store items", val: products.length, sub: `${flashCount} on flash deal` },
+      { icon: "store", tint: "green", label: "Pickup-ready items", val: products.filter((p) => p.available_at_pickup).length, sub: "Stocked at points" },
+      { icon: "pin", tint: "purple", label: "Pickup points", val: pickupPts.filter((p) => p.active !== false).length, sub: `${pickupPts.length} total` },
+      { icon: "chat", tint: "orange", label: "Unread chats", val: unreadChats, sub: `${chats.length} total threads` }
     ];
 
     grid.innerHTML = cards
       .map(
         (c) => `
-      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-4">
-        <span class="text-[11px] text-zinc-400 font-semibold">${c.label}</span>
-        <div class="text-xl font-black font-heading mt-1 ${c.color}">${c.val}</div>
-        <span class="text-[10px] text-zinc-500">${c.sub}</span>
+      <div class="stat tint-${c.tint}">
+        <div class="stat-top">${c.label}<span class="stat-icon"><i data-icon="${c.icon}"></i></span></div>
+        <div class="stat-value">${c.val}</div>
+        <div class="stat-sub">${c.sub}</div>
       </div>
     `
       )

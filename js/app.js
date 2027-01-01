@@ -81,12 +81,12 @@ window.App = {
     if (!container) return;
 
     const categories = [
-      { name: "All", icon: "✨" },
-      { name: "Campus Tech", icon: "💻" },
-      { name: "Dorm Essentials", icon: "🛏️" },
-      { name: "Campus Fashion", icon: "👕" },
-      { name: "Snacks & Drinks", icon: "🍔" },
-      { name: "Books & Stationery", icon: "📚" }
+      { name: "All", icon: '<i data-icon="grid"></i>' },
+      { name: "Campus Tech", icon: '<i data-icon="bolt"></i>' },
+      { name: "Dorm Essentials", icon: '<i data-icon="home"></i>' },
+      { name: "Campus Fashion", icon: '<i data-icon="tag"></i>' },
+      { name: "Snacks & Drinks", icon: '<i data-icon="box"></i>' },
+      { name: "Books & Stationery", icon: '<i data-icon="receipt"></i>' }
     ];
 
     container.innerHTML = categories
@@ -95,7 +95,7 @@ window.App = {
       <button onclick="App.filterCategory('${cat.name}')" class="category-pill flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
           this.currentCategory === cat.name && !this.onlyWishlist
             ? "bg-yellow-400 text-black font-extrabold shadow-lg shadow-yellow-500/30"
-            : "bg-[#181822] text-zinc-300 hover:text-white border border-zinc-800 hover:border-yellow-500/40"
+            : "bg-raised text-zinc-300 hover:text-white border border-zinc-800 hover:border-yellow-500/40"
         }">
         <span>${cat.icon}</span>
         <span>${cat.name}</span>
@@ -107,9 +107,9 @@ window.App = {
       <button onclick="App.togglePickupFilter()" class="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all ${
         this.onlyPickupReady
           ? "bg-emerald-400 text-black font-extrabold"
-          : "bg-[#181822] text-emerald-300 border border-emerald-500/30 hover:border-emerald-400"
+          : "bg-raised text-emerald-300 border border-emerald-500/30 hover:border-emerald-400"
       }">
-        <span>📍</span>
+        <i data-icon="pin"></i>
         <span>At Pickup Points Now</span>
       </button>
     `;
@@ -155,7 +155,7 @@ window.App = {
       <div class="flex flex-wrap gap-1 mt-1.5">
         ${p.available_at_pickup ? `
           <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-[10px] font-bold">
-            📍 Available at Pickup Points
+            <i data-icon="pin"></i> Available at Pickup Points
           </span>
         ` : ""}
         ${p.token_eligible && p.tokens_required > 0 ? `
@@ -164,7 +164,7 @@ window.App = {
           </span>
         ` : ""}
         <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-900 border border-zinc-700 text-zinc-300 text-[10px]">
-          ⏰ <span data-promise-product="${p.id}" data-promise-role="ra">${window.escapeHtml(parts.receiveAtText)}</span>
+          <i data-icon="clock"></i> <span data-promise-product="${p.id}" data-promise-role="ra">${window.escapeHtml(parts.receiveAtText)}</span>
         </span>
       </div>
     `;
@@ -181,7 +181,7 @@ window.App = {
     container.innerHTML = flashItems
       .map(
         (p) => `
-      <div class="product-card group relative bg-[#14141c] border border-zinc-800 rounded-2xl overflow-hidden p-3 flex flex-col justify-between">
+      <div class="product-card group relative bg-card border border-zinc-800 rounded-2xl overflow-hidden p-3 flex flex-col justify-between">
         <div class="absolute top-3 left-3 z-10 flex flex-col gap-1">
           ${p.discount_pct ? `
             <span class="bg-red-600 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider shadow">
@@ -193,8 +193,8 @@ window.App = {
           </span>
         </div>
 
-        <button onclick="App.toggleWishlist('${p.id}')" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-zinc-700 hover:border-yellow-400 flex items-center justify-center text-zinc-300 hover:text-yellow-400 transition">
-          ${this.wishlist.includes(p.id) ? "❤️" : "🤍"}
+        <button onclick="App.toggleWishlist('${p.id}')" aria-label="Save item" data-saved="${this.wishlist.includes(p.id)}" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-zinc-700 hover:border-yellow-400 flex items-center justify-center text-zinc-300 hover:text-yellow-400 transition">
+          <i data-icon="heart"></i>
         </button>
 
         <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-black/40 mb-3 cursor-pointer" onclick="App.openQuickView('${p.id}')">
@@ -229,7 +229,7 @@ window.App = {
             <span>View & Order</span>
           </button>
           <button onclick="CustomerChat.openProductChat(App.getProduct('${p.id}'))" class="px-2.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-yellow-300 rounded-xl text-xs transition" title="Chat privately with KD about this item">
-            💬
+            <i data-icon="chat"></i>
           </button>
         </div>
       </div>
@@ -284,7 +284,7 @@ window.App = {
     container.innerHTML = items
       .map(
         (p) => `
-      <div class="product-card group relative bg-[#14141c] border border-zinc-800 rounded-2xl overflow-hidden p-3 flex flex-col justify-between">
+      <div class="product-card group relative bg-card border border-zinc-800 rounded-2xl overflow-hidden p-3 flex flex-col justify-between">
         <div class="absolute top-3 left-3 z-10 flex flex-col gap-1">
           ${p.discount_pct ? `
             <span class="bg-red-600 text-white font-extrabold text-[10px] px-2 py-0.5 rounded-md uppercase tracking-wider shadow">
@@ -298,8 +298,8 @@ window.App = {
           ` : ""}
         </div>
 
-        <button onclick="App.toggleWishlist('${p.id}')" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-zinc-700 hover:border-yellow-400 flex items-center justify-center text-zinc-300 hover:text-yellow-400 transition">
-          ${this.wishlist.includes(p.id) ? "❤️" : "🤍"}
+        <button onclick="App.toggleWishlist('${p.id}')" aria-label="Save item" data-saved="${this.wishlist.includes(p.id)}" class="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm border border-zinc-700 hover:border-yellow-400 flex items-center justify-center text-zinc-300 hover:text-yellow-400 transition">
+          <i data-icon="heart"></i>
         </button>
 
         <div class="relative w-full aspect-square rounded-xl overflow-hidden bg-black/40 mb-3 cursor-pointer" onclick="App.openQuickView('${p.id}')">
@@ -327,13 +327,13 @@ window.App = {
 
         <div class="flex gap-1.5">
           <button onclick="App.addToCart('${p.id}')" class="flex-1 py-2 px-2.5 bg-yellow-400 hover:bg-yellow-300 text-black font-extrabold text-xs rounded-xl transition flex items-center justify-center gap-1 shadow-md">
-            <span>🛒 Add</span>
+            <i data-icon="cart"></i><span>Add</span>
           </button>
           <button onclick="App.openQuickView('${p.id}')" class="px-2.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-200 rounded-xl text-xs transition" title="View Item & Pickup Options">
-            👁️
+            <i data-icon="eye"></i>
           </button>
           <button onclick="CustomerChat.openProductChat(App.getProduct('${p.id}'))" class="px-2.5 py-2 bg-zinc-800 hover:bg-zinc-700 text-yellow-300 rounded-xl text-xs transition" title="Chat privately with KD">
-            💬
+            <i data-icon="chat"></i>
           </button>
         </div>
       </div>
@@ -388,7 +388,7 @@ window.App = {
     const userTokens = window.Auth?.currentUser?.token_balance || 0;
 
     modal.innerHTML = `
-      <div class="relative w-full max-w-3xl bg-[#14141a] border border-yellow-500/40 rounded-2xl overflow-hidden shadow-2xl p-5 sm:p-6 animate-pop-in max-h-[92vh] overflow-y-auto">
+      <div class="relative w-full max-w-3xl bg-card border border-yellow-500/40 rounded-2xl overflow-hidden shadow-2xl p-5 sm:p-6 animate-pop-in max-h-[92vh] overflow-y-auto">
         <button onclick="App.closeQuickView()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-black/70 text-zinc-400 hover:text-white border border-zinc-700 flex items-center justify-center">✕</button>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -496,7 +496,7 @@ window.App = {
                 <!-- 3. Select Pickup Point (right below the message) -->
                 <div class="pt-2 border-t border-zinc-800">
                   <label class="block text-[11px] font-bold text-yellow-400 mb-1">Select Pickup Point *</label>
-                  <select id="qv-pickup-select" onchange="DeliveryTimer.setPickupPoint(this.value)" class="w-full bg-[#121218] border border-zinc-700 focus:border-yellow-400 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
+                  <select id="qv-pickup-select" onchange="DeliveryTimer.setPickupPoint(this.value)" class="w-full bg-card border border-zinc-700 focus:border-yellow-400 rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none">
                     ${pickupPoints.map((pt) => `
                       <option value="${pt.id}" ${pt.id === selectedPt?.id ? "selected" : ""}>
                         📍 ${window.escapeHtml(pt.name)} ${pt.fee > 0 ? `(GH₵ ${Number(pt.fee).toFixed(2)})` : "(Free)"}
@@ -861,7 +861,7 @@ window.App = {
     const defaultEmail = user?.email || "";
 
     modal.innerHTML = `
-      <div class="relative w-full max-w-lg bg-[#14141a] border border-yellow-500/40 rounded-2xl overflow-hidden shadow-2xl p-6 animate-pop-in max-h-[92vh] overflow-y-auto">
+      <div class="relative w-full max-w-lg bg-card border border-yellow-500/40 rounded-2xl overflow-hidden shadow-2xl p-6 animate-pop-in max-h-[92vh] overflow-y-auto">
         <button onclick="App.closeCheckoutModal()" class="absolute top-4 right-4 z-20 w-8 h-8 rounded-full bg-black/70 text-zinc-400 hover:text-white border border-zinc-700 flex items-center justify-center">✕</button>
 
         <div class="flex items-center gap-2.5 mb-4">
@@ -1057,7 +1057,7 @@ window.App = {
     }
 
     modal.innerHTML = `
-      <div class="relative w-full max-w-md bg-[#14141a] border-2 border-yellow-500 rounded-2xl overflow-hidden shadow-2xl p-6 text-center animate-pop-in">
+      <div class="relative w-full max-w-md bg-card border-2 border-yellow-500 rounded-2xl overflow-hidden shadow-2xl p-6 text-center animate-pop-in">
         <div class="w-16 h-16 mx-auto rounded-full bg-yellow-400 text-black flex items-center justify-center text-3xl mb-4 font-extrabold">✓</div>
         <span class="text-xs font-bold text-yellow-400 uppercase tracking-widest bg-yellow-400/10 px-3 py-1 rounded-full border border-yellow-400/30">Order Confirmed!</span>
         <h3 class="text-xl font-black text-white font-heading mt-3 mb-1">Thank you, ${window.escapeHtml(order.customer_name)}!</h3>

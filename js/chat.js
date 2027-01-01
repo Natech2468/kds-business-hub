@@ -159,7 +159,7 @@ window.CustomerChat = {
         </span>
       </button>
 
-      <div id="chat-window-box" class="hidden fixed bottom-24 right-4 sm:right-5 w-[92vw] sm:w-96 max-w-[410px] h-[540px] bg-[#14141a] border border-yellow-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-200 z-50">
+      <div id="chat-window-box" class="hidden fixed bottom-24 right-4 sm:right-5 w-[92vw] sm:w-96 max-w-[410px] h-[540px] bg-card border border-yellow-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden transition-all duration-200 z-50">
         <!-- Header & Body rendered dynamically -->
       </div>
     `;
@@ -185,7 +185,7 @@ window.CustomerChat = {
           <button onclick="CustomerChat.closeDrawer()" class="text-zinc-400 hover:text-white p-1">✕</button>
         </div>
 
-        <div class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-[#0d0d12]">
+        <div class="flex-1 overflow-y-auto p-3 space-y-2.5 bg-side">
           ${!window.Auth?.currentUser ? `
             <div class="bg-yellow-400/10 border border-yellow-500/30 rounded-xl p-2.5 text-[11px] text-yellow-200 flex items-center justify-between gap-2">
               <span>Sign in so your private item chats stay synced across devices.</span>
@@ -202,7 +202,7 @@ window.CustomerChat = {
               </p>
             </div>
           ` : this.chats.map((c) => `
-            <button onclick="CustomerChat.openExistingChat('${c.id}')" class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl bg-[#161620] hover:bg-[#1e1e2b] border ${c.unread_by_customer ? "border-yellow-400" : "border-zinc-800"} transition">
+            <button onclick="CustomerChat.openExistingChat('${c.id}')" class="w-full text-left flex items-center gap-3 p-2.5 rounded-xl bg-raised hover:bg-raised border ${c.unread_by_customer ? "border-yellow-400" : "border-zinc-800"} transition">
               <img src="${window.escapeHtml(c.product_image)}" alt="" class="w-12 h-12 rounded-lg object-cover bg-black flex-shrink-0">
               <div class="flex-1 min-w-0">
                 <div class="flex items-center justify-between gap-2">
@@ -251,7 +251,7 @@ window.CustomerChat = {
       </div>
 
       <!-- Message Stream -->
-      <div id="chat-stream-container" class="flex-1 p-3.5 overflow-y-auto space-y-2.5 bg-[#0d0d12]">
+      <div id="chat-stream-container" class="flex-1 p-3.5 overflow-y-auto space-y-2.5 bg-side">
         ${this.activeMessages.length === 0 ? `
           <div class="text-center py-8 px-3">
             <p class="text-xs text-zinc-400">
@@ -281,7 +281,7 @@ window.CustomerChat = {
       </div>
 
       <!-- Send Message Form -->
-      <form onsubmit="CustomerChat.handleSendThreadMessage(event)" class="p-3 bg-[#14141a] border-t border-zinc-800 flex gap-2">
+      <form onsubmit="CustomerChat.handleSendThreadMessage(event)" class="p-3 bg-card border-t border-zinc-800 flex gap-2">
         <input type="text" id="chat-thread-input" placeholder="Message KD about this item..." required class="flex-1 bg-black/70 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none">
         <button type="submit" class="bg-gold-gradient text-black font-extrabold px-4 py-2 rounded-xl text-xs hover:brightness-110 transition">
           Send

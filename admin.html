@@ -4,15 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>KD's Business Hub | Admin Dashboard</title>
+  <script>try{if(localStorage.getItem("kds_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="js/theme.js"></script>
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-[#0a0a0c] text-white min-h-screen flex flex-col antialiased">
+<body class="bg-page text-white min-h-screen flex flex-col antialiased">
 
   <!-- Unified Owner Account Gate (Unlocks automatically when signed in as Admin) -->
-  <div id="admin-lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#070709]/95 backdrop-blur-md">
-    <div class="w-full max-w-sm bg-[#14141a] border border-yellow-500/40 rounded-2xl p-6 shadow-2xl text-center">
+  <div id="admin-lock-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-page/95 backdrop-blur-md">
+    <div class="w-full max-w-sm bg-card border border-yellow-500/40 rounded-2xl p-6 shadow-2xl text-center">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-gold-gradient text-black font-black text-xl flex items-center justify-center mb-3">KD</div>
       <h1 class="text-lg font-black text-white font-heading">KD's Business Hub — Owner Sign In</h1>
       <p id="admin-gate-subtitle" class="text-xs text-zinc-400 mt-1 mb-5">Sign in with your Admin account to access the dashboard.</p>
@@ -38,48 +40,64 @@
     </div>
   </div>
 
-  <!-- Top Bar -->
-  <header class="sticky top-0 z-40 bg-[#0d0d12]/95 backdrop-blur-md border-b border-yellow-500/20 px-4 py-3">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-xl bg-gold-gradient text-black font-black flex items-center justify-center">KD</div>
-        <div>
-          <h1 class="text-base font-black text-white font-heading">KD's Business Hub — Admin</h1>
-          <p class="text-[11px] text-zinc-400" id="admin-mode-indicator">Storage Mode: Local Preview</p>
-        </div>
+  <!-- Sidebar -->
+  <aside class="sidebar" aria-label="Admin navigation">
+    <div class="brand"><span class="brand-mark">KD</span><span class="brand-name">KD's Business Hub</span></div>
+    <nav class="side-nav">
+      <div class="nav-heading">Store</div>
+      <button type="button" class="admin-tab-btn nav-item" data-tab="products" title="Products"><i data-icon="box"></i><span class="nav-label">Products</span></button>
+      <button type="button" class="admin-tab-btn nav-item" data-tab="orders" title="Orders"><i data-icon="receipt"></i><span class="nav-label">Orders</span></button>
+      <button type="button" class="admin-tab-btn nav-item" data-tab="pickup" title="Pickup and delivery"><i data-icon="pin"></i><span class="nav-label">Pickup and delivery</span></button>
+      <div class="nav-heading">Customers</div>
+      <button type="button" class="admin-tab-btn nav-item" data-tab="tokens" title="Reward tokens"><i data-icon="coin"></i><span class="nav-label">Reward tokens</span></button>
+      <button type="button" class="admin-tab-btn nav-item" data-tab="chats" title="Item chats"><i data-icon="chat"></i><span class="nav-label">Item chats</span><span id="admin-chat-count" class="pill hidden">0</span></button>
+      <div class="nav-heading">Setup</div>
+      <button type="button" class="admin-tab-btn nav-item" data-tab="marketing" title="Banners and pop-up"><i data-icon="image"></i><span class="nav-label">Banners and pop-up</span></button>
+      <button type="button" class="admin-tab-btn nav-item" data-tab="settings" title="Payments and database"><i data-icon="gear"></i><span class="nav-label">Payments and database</span></button>
+    </nav>
+  </aside>
+  <div class="sidebar-backdrop" onclick="Shell.closeDrawer()"></div>
+
+  <div class="shell-main">
+  <header class="topbar">
+    <button type="button" class="icon-btn" onclick="Shell.toggleSidebar()" aria-label="Toggle sidebar"><i data-icon="menu"></i></button>
+    <div class="menu">
+      <button type="button" class="btn" data-menu><i data-icon="store"></i> Admin <i data-icon="chevron"></i></button>
+      <div class="menu-panel" style="left:0;right:auto" hidden>
+        <a href="admin.html" class="nav-item active"><i data-icon="crown"></i>Admin</a>
+        <a href="index.html" class="nav-item"><i data-icon="store"></i>Live store</a>
       </div>
-      <div class="flex items-center gap-2">
-        <a href="index.html" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-bold text-yellow-300">
-          🛍️ View Live Store
-        </a>
-        <button onclick="AdminApp.signOutAdmin()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-semibold text-zinc-300">
-          Sign Out
-        </button>
+    </div>
+    <span class="spacer"></span>
+    <button type="button" class="icon-btn" onclick="Shell.toggleTheme()" aria-label="Switch between light and dark mode"><i data-icon="sun"></i></button>
+    <button type="button" class="icon-btn" onclick="AdminApp.switchTab('chats')" aria-label="Notifications: unread chats"><i data-icon="bell"></i><span id="admin-bell-count" class="pill hidden">0</span></button>
+    <div class="menu">
+      <button type="button" class="avatar" id="admin-avatar" data-menu aria-label="Account menu">KD</button>
+      <div class="menu-panel" hidden>
+        <button type="button" class="nav-item" onclick="AdminApp.switchTab('settings')"><i data-icon="gear"></i>Settings</button>
+        <a href="index.html" class="nav-item"><i data-icon="store"></i>View live store</a>
+        <button type="button" class="nav-item" onclick="AdminApp.signOutAdmin()"><i data-icon="logout"></i>Sign out</button>
       </div>
     </div>
   </header>
 
-  <div class="max-w-7xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
-    <!-- Quick Overview Stats -->
-    <div id="admin-stats-grid" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
-
-    <!-- Navigation Tabs -->
-    <div class="flex items-center gap-2 overflow-x-auto pb-2">
-      <button class="admin-tab-btn" data-tab="products">📦 Products & Flash Deals</button>
-      <button class="admin-tab-btn" data-tab="pickup">📍 Pickup Points & Delivery Time</button>
-      <button class="admin-tab-btn" data-tab="orders">🧾 Orders</button>
-      <button class="admin-tab-btn" data-tab="tokens">🪙 Customer Tokens</button>
-      <button class="admin-tab-btn" data-tab="chats">
-        💬 Item Chats
-        <span id="admin-chat-count" class="hidden px-1.5 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-black">0</span>
-      </button>
-      <button class="admin-tab-btn" data-tab="marketing">🖼️ Banners & Pop-up</button>
-      <button class="admin-tab-btn" data-tab="settings">🔑 Paystack & Supabase</button>
+  <main class="content">
+    <div class="page-head">
+      <div>
+        <h1 id="admin-page-title">Products</h1>
+        <p id="admin-mode-indicator">Storage Mode: Local Preview</p>
+      </div>
+      <div class="actions">
+        <a href="index.html" class="btn"><i data-icon="store"></i> View store</a>
+        <button type="button" class="btn btn-primary" onclick="AdminApp.switchTab('products'); AdminApp.resetProductForm(); document.getElementById('prod-title').focus()"><i data-icon="box"></i> Add item</button>
+      </div>
     </div>
+
+    <div id="admin-stats-grid" class="stat-grid"></div>
 
     <!-- PANEL 1: PRODUCTS & FLASH DEALS (ADD + FULL EDIT) -->
     <section id="panel-products" class="admin-panel space-y-6">
-      <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+      <div class="bg-card border border-yellow-500/30 rounded-2xl p-5">
         <div class="flex items-center justify-between mb-4">
           <h2 id="product-form-heading" class="text-base font-black text-white font-heading">Add New Item</h2>
           <button id="cancel-edit-product-btn" onclick="AdminApp.resetProductForm()" class="hidden px-3 py-1.5 rounded-lg bg-zinc-800 text-xs font-bold text-zinc-300 hover:text-white">
@@ -155,7 +173,7 @@
               </label>
               <div>
                 <label class="block text-[11px] text-zinc-400 mb-1">Flash Deal End Date/Time</label>
-                <input type="datetime-local" id="prod-flash-end" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <input type="datetime-local" id="prod-flash-end" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
               </div>
               <label class="flex items-center gap-2 text-xs text-zinc-300 cursor-pointer pt-1">
                 <input type="checkbox" id="prod-active" checked class="accent-yellow-400">
@@ -182,11 +200,11 @@
               <div class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] text-zinc-400 mb-1">Tokens Needed</label>
-                  <input type="number" min="0" id="prod-tokens-req" value="15" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <input type="number" min="0" id="prod-tokens-req" value="15" class="w-full bg-card border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
                 </div>
                 <div>
                   <label class="block text-[10px] text-zinc-400 mb-1">Discount (GH₵)</label>
-                  <input type="number" step="0.01" min="0" id="prod-token-disc" value="15" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
+                  <input type="number" step="0.01" min="0" id="prod-token-disc" value="15" class="w-full bg-card border border-zinc-700 rounded-lg px-2 py-1.5 text-xs text-white">
                 </div>
               </div>
             </div>
@@ -203,39 +221,39 @@
             <div id="prod-custom-delivery-wrap" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-zinc-800">
               <div class="space-y-2">
                 <span class="block text-[11px] font-bold text-yellow-400 uppercase">"Order Before" Time (This Item)</span>
-                <select id="prod-ob-mode" onchange="AdminApp.toggleProductSlotFields('ob')" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <select id="prod-ob-mode" onchange="AdminApp.toggleProductSlotFields('ob')" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                   <option value="countdown">Live Countdown</option>
                   <option value="date">Specific Date & Time</option>
                   <option value="constant">Constant Text</option>
                 </select>
                 <div id="prod-ob-countdown-wrap" class="grid grid-cols-2 gap-2">
-                  <input type="number" min="0" id="prod-ob-hours" value="1" placeholder="Hours" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-                  <input type="number" min="0" max="59" id="prod-ob-mins" value="30" placeholder="Minutes" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" id="prod-ob-hours" value="1" placeholder="Hours" class="bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" max="59" id="prod-ob-mins" value="30" placeholder="Minutes" class="bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
                 <div id="prod-ob-datetime-wrap">
-                  <input type="datetime-local" id="prod-ob-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="datetime-local" id="prod-ob-datetime" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
                 <div id="prod-ob-constant-wrap" class="hidden">
-                  <input type="text" id="prod-ob-constant" placeholder="e.g. 3:00 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="text" id="prod-ob-constant" placeholder="e.g. 3:00 PM Today" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
               </div>
 
               <div class="space-y-2">
                 <span class="block text-[11px] font-bold text-yellow-300 uppercase">"Receive It At" Time (This Item)</span>
-                <select id="prod-ra-mode" onchange="AdminApp.toggleProductSlotFields('ra')" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <select id="prod-ra-mode" onchange="AdminApp.toggleProductSlotFields('ra')" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                   <option value="constant">Constant Text</option>
                   <option value="date">Specific Date & Time</option>
                   <option value="countdown">Live Countdown</option>
                 </select>
                 <div id="prod-ra-countdown-wrap" class="hidden grid grid-cols-2 gap-2">
-                  <input type="number" min="0" id="prod-ra-hours" value="2" placeholder="Hours" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
-                  <input type="number" min="0" max="59" id="prod-ra-mins" value="0" placeholder="Minutes" class="bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" id="prod-ra-hours" value="2" placeholder="Hours" class="bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" max="59" id="prod-ra-mins" value="0" placeholder="Minutes" class="bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
                 <div id="prod-ra-datetime-wrap" class="hidden">
-                  <input type="datetime-local" id="prod-ra-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="datetime-local" id="prod-ra-datetime" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
                 <div id="prod-ra-constant-wrap">
-                  <input type="text" id="prod-ra-constant" placeholder="e.g. 5:00 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="text" id="prod-ra-constant" placeholder="e.g. 5:00 PM Today" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
               </div>
             </div>
@@ -248,7 +266,7 @@
       </div>
 
       <!-- Existing Products Table -->
-      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5">
+      <div class="bg-card border border-zinc-800 rounded-2xl p-5">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <h3 class="text-sm font-black text-white font-heading">All Store Items (Edit, Flash Deal & Pickup Controls)</h3>
           <div class="flex items-center gap-2">
@@ -283,7 +301,7 @@
     <!-- PANEL 2: PICKUP POINTS & DELIVERY TIME RULES -->
     <section id="panel-pickup" class="admin-panel hidden space-y-6">
       <!-- Order Before / Receive At Settings -->
-      <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+      <div class="bg-card border border-yellow-500/30 rounded-2xl p-5">
         <h2 class="text-base font-black text-white font-heading mb-1">"Order Before ... to Receive It At ..." Settings</h2>
         <p class="text-xs text-zinc-400 mb-4">Choose independently whether each time displays as a <b>Live Countdown</b>, a <b>Specific Date/Time</b>, or a <b>Constant Text</b>.</p>
 
@@ -296,7 +314,7 @@
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-yellow-400">1. "Order Before" Time</h4>
               <div>
                 <label class="block text-xs text-zinc-300 mb-1">Display Mode</label>
-                <select id="ob-mode" onchange="AdminApp.toggleTimeSlotFields('ob')" class="w-full bg-[#121218] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <select id="ob-mode" onchange="AdminApp.toggleTimeSlotFields('ob')" class="w-full bg-card border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="countdown">Live Countdown</option>
                   <option value="date">Specific Date & Time</option>
                   <option value="constant">Constant / Fixed Text</option>
@@ -305,20 +323,20 @@
               <div id="ob-countdown-wrap" class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] text-zinc-400 mb-1">Rolling Hours</label>
-                  <input type="number" min="0" id="ob-hours" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" id="ob-hours" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
                 <div>
                   <label class="block text-[11px] text-zinc-400 mb-1">Rolling Minutes</label>
-                  <input type="number" min="0" max="59" id="ob-mins" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" max="59" id="ob-mins" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
               </div>
               <div id="ob-datetime-wrap">
                 <label class="block text-[11px] text-zinc-400 mb-1">Target Date & Time (for Date mode, or exact Countdown target)</label>
-                <input type="datetime-local" id="ob-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <input type="datetime-local" id="ob-datetime" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
               </div>
               <div id="ob-constant-wrap">
                 <label class="block text-[11px] text-zinc-400 mb-1">Constant Text</label>
-                <input type="text" id="ob-constant" placeholder="e.g. 4:00 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <input type="text" id="ob-constant" placeholder="e.g. 4:00 PM Today" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
               </div>
             </div>
 
@@ -327,7 +345,7 @@
               <h4 class="text-xs font-extrabold uppercase tracking-wider text-yellow-300">2. "Receive It At" Time</h4>
               <div>
                 <label class="block text-xs text-zinc-300 mb-1">Display Mode</label>
-                <select id="ra-mode" onchange="AdminApp.toggleTimeSlotFields('ra')" class="w-full bg-[#121218] border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
+                <select id="ra-mode" onchange="AdminApp.toggleTimeSlotFields('ra')" class="w-full bg-card border border-zinc-700 rounded-xl px-3 py-2 text-xs text-white">
                   <option value="constant">Constant / Fixed Text</option>
                   <option value="date">Specific Date & Time</option>
                   <option value="countdown">Live Countdown</option>
@@ -336,20 +354,20 @@
               <div id="ra-countdown-wrap" class="grid grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[11px] text-zinc-400 mb-1">Rolling Hours</label>
-                  <input type="number" min="0" id="ra-hours" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" id="ra-hours" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
                 <div>
                   <label class="block text-[11px] text-zinc-400 mb-1">Rolling Minutes</label>
-                  <input type="number" min="0" max="59" id="ra-mins" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                  <input type="number" min="0" max="59" id="ra-mins" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
                 </div>
               </div>
               <div id="ra-datetime-wrap">
                 <label class="block text-[11px] text-zinc-400 mb-1">Target Date & Time (for Date mode, or exact Countdown target)</label>
-                <input type="datetime-local" id="ra-datetime" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <input type="datetime-local" id="ra-datetime" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
               </div>
               <div id="ra-constant-wrap">
                 <label class="block text-[11px] text-zinc-400 mb-1">Constant Text</label>
-                <input type="text" id="ra-constant" placeholder="e.g. 5:30 PM Today" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
+                <input type="text" id="ra-constant" placeholder="e.g. 5:30 PM Today" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-1.5 text-xs text-white">
               </div>
             </div>
           </div>
@@ -366,7 +384,7 @@
       </div>
 
       <!-- Pickup Points Manager -->
-      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-4">
+      <div class="bg-card border border-zinc-800 rounded-2xl p-5 space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-black text-white font-heading">Manage Campus Pickup Points</h3>
           <button id="cancel-edit-pp-btn" onclick="AdminApp.resetPickupForm()" class="hidden px-3 py-1 rounded-lg bg-zinc-800 text-xs text-zinc-300">✕ Cancel Edit</button>
@@ -376,23 +394,23 @@
           <input type="hidden" id="pp-id">
           <div class="md:col-span-2">
             <label class="block text-[11px] text-zinc-400 mb-1">Pickup Point Name *</label>
-            <input type="text" id="pp-name" required placeholder="e.g. Main Campus Gate Hub" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+            <input type="text" id="pp-name" required placeholder="e.g. Main Campus Gate Hub" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
           </div>
           <div class="md:col-span-2">
             <label class="block text-[11px] text-zinc-400 mb-1">Landmark / Location</label>
-            <input type="text" id="pp-landmark" placeholder="e.g. Near Security Post" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+            <input type="text" id="pp-landmark" placeholder="e.g. Near Security Post" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
           </div>
           <div>
             <label class="block text-[11px] text-zinc-400 mb-1">Pickup Fee (GH₵)</label>
-            <input type="number" step="0.01" min="0" id="pp-fee" value="0" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+            <input type="number" step="0.01" min="0" id="pp-fee" value="0" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
           </div>
           <div>
             <label class="block text-[11px] text-zinc-400 mb-1">Hours</label>
-            <input type="text" id="pp-hours" value="8:00 AM - 8:00 PM" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+            <input type="text" id="pp-hours" value="8:00 AM - 8:00 PM" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
           </div>
           <div class="md:col-span-4">
             <label class="block text-[11px] text-zinc-400 mb-1">Instructions</label>
-            <input type="text" id="pp-instructions" placeholder="e.g. Show Order Code at booth" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
+            <input type="text" id="pp-instructions" placeholder="e.g. Show Order Code at booth" class="w-full bg-card border border-zinc-700 rounded-lg px-2.5 py-2 text-xs text-white">
           </div>
           <div class="flex items-center gap-2 pt-4">
             <label class="flex items-center gap-1.5 text-xs text-zinc-300">
@@ -411,7 +429,7 @@
 
     <!-- PANEL 3: ORDERS -->
     <section id="panel-orders" class="admin-panel hidden">
-      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 overflow-x-auto">
+      <div class="bg-card border border-zinc-800 rounded-2xl p-5 overflow-x-auto">
         <h2 class="text-base font-black text-white font-heading mb-4">Customer Orders & Pickup Fulfillment</h2>
         <table class="w-full text-left border-collapse">
           <thead>
@@ -433,7 +451,7 @@
     <!-- PANEL 4: CUSTOMER TOKENS -->
     <section id="panel-tokens" class="admin-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+        <div class="bg-card border border-yellow-500/30 rounded-2xl p-5">
           <h2 class="text-base font-black text-white font-heading mb-1">Award KD Reward Tokens</h2>
           <p class="text-xs text-zinc-400 mb-4">Award tokens to any customer account so they can redeem discounts on token-eligible items.</p>
           <form onsubmit="AdminApp.handleAwardTokens(event)" class="space-y-3">
@@ -463,13 +481,13 @@
           </form>
         </div>
 
-        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5">
+        <div class="bg-card border border-zinc-800 rounded-2xl p-5">
           <h3 class="text-sm font-black text-white font-heading mb-3">Registered Customers & Token Balances</h3>
           <div id="admin-customers-list" class="space-y-2 max-h-72 overflow-y-auto"></div>
         </div>
       </div>
 
-      <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5">
+      <div class="bg-card border border-zinc-800 rounded-2xl p-5">
         <h3 class="text-sm font-black text-white font-heading mb-3">Token Award & Redemption History</h3>
         <div id="admin-token-tx-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
       </div>
@@ -477,12 +495,12 @@
 
     <!-- PANEL 5: PRIVATE PER-ITEM CUSTOMER CHATS -->
     <section id="panel-chats" class="admin-panel hidden">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-[#14141a] border border-zinc-800 rounded-2xl p-4 min-h-[500px]">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 bg-card border border-zinc-800 rounded-2xl p-4 min-h-[500px]">
         <div class="border-b lg:border-b-0 lg:border-r border-zinc-800 pb-3 lg:pb-0 lg:pr-4">
           <h2 class="text-sm font-black text-white font-heading mb-3">Private Customer Item Chats</h2>
           <div id="admin-chat-threads" class="space-y-2 max-h-[440px] overflow-y-auto"></div>
         </div>
-        <div class="lg:col-span-2 flex flex-col justify-between bg-[#0d0d12] rounded-xl border border-zinc-800 p-4" id="admin-chat-detail">
+        <div class="lg:col-span-2 flex flex-col justify-between bg-side rounded-xl border border-zinc-800 p-4" id="admin-chat-detail">
           <div class="text-center text-xs text-zinc-500 my-auto">Select a customer item chat on the left to read messages and reply privately.</div>
         </div>
       </div>
@@ -491,22 +509,22 @@
     <!-- PANEL 6: BANNERS & PROMO POP-UP -->
     <section id="panel-marketing" class="admin-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-4">
+        <div class="bg-card border border-zinc-800 rounded-2xl p-5 space-y-4">
           <h3 class="text-base font-black text-white font-heading">Hero Carousel Slides</h3>
           <form onsubmit="AdminApp.handleAddSlide(event)" class="space-y-2.5 bg-black/50 p-3.5 rounded-xl border border-zinc-800">
-            <input type="text" id="slide-title" required placeholder="Slide Title" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
-            <input type="text" id="slide-subtitle" placeholder="Subtitle" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
-            <input type="url" id="slide-img" required placeholder="Banner Image URL" class="w-full bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+            <input type="text" id="slide-title" required placeholder="Slide Title" class="w-full bg-card border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+            <input type="text" id="slide-subtitle" placeholder="Subtitle" class="w-full bg-card border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+            <input type="url" id="slide-img" required placeholder="Banner Image URL" class="w-full bg-card border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
             <div class="grid grid-cols-2 gap-2">
-              <input type="text" id="slide-badge" placeholder="Badge (e.g. 🔥 HOT)" class="bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
-              <input type="text" id="slide-btn" placeholder="Button text (Shop Now)" class="bg-[#121218] border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+              <input type="text" id="slide-badge" placeholder="Badge (e.g. 🔥 HOT)" class="bg-card border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
+              <input type="text" id="slide-btn" placeholder="Button text (Shop Now)" class="bg-card border border-zinc-700 rounded-lg px-3 py-2 text-xs text-white">
             </div>
             <button type="submit" class="w-full py-2 bg-gold-gradient text-black font-black text-xs rounded-lg">+ Add Slide</button>
           </form>
           <div id="admin-slides-list" class="space-y-2"></div>
         </div>
 
-        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-3">
+        <div class="bg-card border border-zinc-800 rounded-2xl p-5 space-y-3">
           <h3 class="text-base font-black text-white font-heading">Promo Pop-up Banner</h3>
           <form onsubmit="AdminApp.savePromoConfig(event)" class="space-y-3">
             <label class="flex items-center gap-2 text-xs font-bold text-yellow-400">
@@ -530,7 +548,7 @@
     <!-- PANEL 7: PAYSTACK, SUPABASE & SECURITY SETTINGS -->
     <section id="panel-settings" class="admin-panel hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="bg-[#14141a] border border-yellow-500/30 rounded-2xl p-5">
+        <div class="bg-card border border-yellow-500/30 rounded-2xl p-5">
           <h2 class="text-base font-black text-white font-heading mb-1">Paystack & Supabase Keys</h2>
           <p class="text-xs text-zinc-400 mb-4">Connect your live Paystack & Supabase project keys right here (or via Vercel environment variables).</p>
           <form onsubmit="AdminApp.savePlatformSettings(event)" class="space-y-3">
@@ -560,7 +578,7 @@
           </form>
         </div>
 
-        <div class="bg-[#14141a] border border-zinc-800 rounded-2xl p-5 space-y-4">
+        <div class="bg-card border border-zinc-800 rounded-2xl p-5 space-y-4">
           <h3 class="text-base font-black text-white font-heading">Admin Account Access</h3>
           <p class="text-xs text-zinc-400">Your Admin Dashboard unlocks automatically whenever you sign in with an account marked as Admin (<code class="text-yellow-300">is_admin = true</code> in Supabase <code class="text-yellow-300">profiles</code>, or <code class="text-yellow-300">admin@kdsbusinesshub.com</code> in Local Preview). Customers never see the Admin Dashboard link.</p>
           <form onsubmit="AdminApp.handleChangeAdminPassword(event)" class="space-y-3">
@@ -582,8 +600,10 @@
         </div>
       </div>
     </section>
+    </main>
   </div>
 
+  <script src="js/shell.js"></script>
   <script src="js/env.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
