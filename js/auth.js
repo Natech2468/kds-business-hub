@@ -56,36 +56,32 @@ window.Auth = {
 
   renderHeaderAuth() {
     const slot = document.getElementById("header-auth-slot");
+    const isAdmin = Boolean(this.currentUser?.is_admin);
+    document.querySelectorAll("[data-admin-only]").forEach((el) => (el.hidden = !isAdmin));
+    window.renderStoreStats?.();
     if (!slot) return;
 
     if (this.currentUser) {
-      const firstName = window.escapeHtml((this.currentUser.full_name || "Account").split(" ")[0]);
+      const name = this.currentUser.full_name || "Account";
+      const initials = name.split(" ").filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
       const tokens = this.currentUser.token_balance || 0;
-      const adminBtn = this.currentUser.is_admin
-        ? `<a href="admin.html" class="hidden sm:inline-flex items-center gap-1 bg-yellow-400/20 hover:bg-yellow-400 text-yellow-300 hover:text-black border border-yellow-400/50 font-extrabold text-xs px-2.5 py-1.5 rounded-xl transition">👑 Admin</a>`
-        : "";
       slot.innerHTML = `
-        <div class="flex items-center gap-1.5">
-          ${adminBtn}
-          <button onclick="Auth.openAccountModal()" class="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-800 border border-yellow-500/40 rounded-xl px-2.5 sm:px-3 py-1.5 transition">
-            <span class="w-6 h-6 rounded-full bg-gold-gradient text-black font-black text-xs flex items-center justify-center">
-              ${firstName.charAt(0).toUpperCase()}
-            </span>
-            <span class="hidden sm:inline text-xs font-bold text-white">${firstName}</span>
-            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-yellow-400/15 border border-yellow-400/40 text-yellow-300 font-extrabold text-[10px]">
-              🪙 ${tokens}
-            </span>
-          </button>
+        <div class="menu">
+          <button type="button" class="avatar" data-menu aria-label="Account menu">${window.escapeHtml(initials)}</button>
+          <div class="menu-panel" hidden>
+            <div class="px-3 py-2 border-b border-line mb-1">
+              <div class="text-sm font-bold truncate">${window.escapeHtml(name)}</div>
+              <div class="text-xs text-zinc-400">${tokens} KD tokens</div>
+            </div>
+            <button type="button" class="nav-item" onclick="Auth.openAccountModal()"><i data-icon="user"></i>Account and orders</button>
+            <button type="button" class="nav-item" onclick="CustomerChat.openInbox()"><i data-icon="chat"></i>Messages</button>
+            ${isAdmin ? `<a href="admin.html" class="nav-item"><i data-icon="crown"></i>Admin dashboard</a>` : ""}
+            <button type="button" class="nav-item" onclick="Auth.logout()"><i data-icon="logout"></i>Sign out</button>
+          </div>
         </div>
       `;
     } else {
-      slot.innerHTML = `
-        <button onclick="Auth.openAuthModal('login')" class="flex items-center gap-1.5 bg-zinc-900 hover:bg-zinc-800 border border-yellow-500/30 hover:border-yellow-400 text-yellow-300 font-bold text-xs px-3 py-2 rounded-xl transition">
-          <span>👤</span>
-          <span class="hidden sm:inline">Sign In / Join</span>
-          <span class="sm:hidden">Login</span>
-        </button>
-      `;
+      slot.innerHTML = `<button type="button" onclick="Auth.openAuthModal('login')" class="btn btn-primary"><i data-icon="user"></i><span>Sign in</span></button>`;
     }
   },
 
@@ -131,7 +127,7 @@ window.Auth = {
             <input type="password" id="auth-login-password" required placeholder="Enter your password or PIN" class="w-full bg-black/70 border border-zinc-700 focus:border-yellow-400 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none">
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-500 text-[11px]">Demo account: kwame@campus.edu.gh / 1234</span>
+            <span class="text-zinc-500 text-[11px]">${window.KD_DB.isSupabase() ? "" : "Demo account: kwame@campus.edu.gh / 1234"}</span>
             <button type="button" onclick="Auth.openAuthModal('forgot')" class="text-yellow-400 hover:underline font-semibold">
               Forgot PIN / Password?
             </button>
@@ -248,7 +244,7 @@ window.Auth = {
     }
 
     modal.innerHTML = `
-      <div class="relative w-full max-w-md bg-[#14141a] border border-yellow-500/40 rounded-2xl p-6 shadow-2xl animate-pop-in">
+      <div class="relative w-full max-w-md bg-card border border-yellow-500/40 rounded-2xl p-6 shadow-2xl animate-pop-in">
         <button onclick="Auth.closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/70 text-zinc-400 hover:text-white border border-zinc-700 flex items-center justify-center">✕</button>
         <div class="flex items-center gap-2.5 mb-5">
           <div class="w-9 h-9 rounded-xl bg-gold-gradient text-black font-black flex items-center justify-center">KD</div>
@@ -400,7 +396,7 @@ window.Auth = {
     const tokens = this.currentUser.token_balance || 0;
 
     modal.innerHTML = `
-      <div class="relative w-full max-w-2xl bg-[#14141a] border border-yellow-500/40 rounded-2xl p-6 shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto">
+      <div class="relative w-full max-w-2xl bg-card border border-yellow-500/40 rounded-2xl p-6 shadow-2xl animate-pop-in max-h-[90vh] overflow-y-auto">
         <button onclick="Auth.closeAccountModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/70 text-zinc-400 hover:text-white border border-zinc-700 flex items-center justify-center">✕</button>
 
         <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-zinc-800">

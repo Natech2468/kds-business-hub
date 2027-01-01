@@ -49,10 +49,10 @@ window.HeroSlider = {
               <span>${slide.badge}</span>
             </div>
           ` : ''}
-          <h1 class="text-2xl sm:text-4xl md:text-5xl font-black text-white font-heading leading-tight mb-3">
+          <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white font-heading leading-tight mb-3">
             ${slide.title}
           </h1>
-          <p class="text-zinc-300 text-sm sm:text-base mb-6 line-clamp-2 max-w-xl">
+          <p class="text-zinc-300 text-sm mb-4 line-clamp-2 shrink-0 max-w-xl">
             ${slide.subtitle}
           </p>
           <div class="flex flex-wrap items-center gap-4">

@@ -45,7 +45,7 @@ window.PromoPopup = {
     }
 
     modal.innerHTML = `
-      <div class="relative w-full max-w-lg bg-[#14141a] border-2 border-yellow-500/40 rounded-2xl overflow-hidden shadow-2xl gold-glow animate-pop-in">
+      <div class="relative w-full max-w-lg bg-card border-2 border-yellow-500/40 rounded-2xl overflow-hidden shadow-2xl gold-glow animate-pop-in">
         <!-- Close Button -->
         <button onclick="PromoPopup.closePopup()" class="absolute top-3 right-3 z-30 w-8 h-8 rounded-full bg-black/80 text-zinc-300 hover:text-white border border-zinc-700 hover:border-yellow-400 flex items-center justify-center transition">
           ✕
@@ -54,7 +54,7 @@ window.PromoPopup = {
         <!-- Promo Banner Image -->
         <div class="relative h-48 sm:h-56 w-full overflow-hidden">
           <img src="${this.config.image_url}" alt="Promotion" class="w-full h-full object-cover">
-          <div class="absolute inset-0 bg-gradient-to-t from-[#14141a] via-[#14141a]/40 to-transparent"></div>
+          <div class="absolute inset-0 bg-gradient-to-t from-card via-card/40 to-transparent"></div>
           
           <!-- Badge overlay -->
           <div class="absolute top-4 left-4 z-20">

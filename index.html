@@ -3,128 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KD's Business Hub | Campus Marketplace (AliExpress & Jumia Style)</title>
+  <title>KD's Business Hub | Campus Marketplace</title>
   <meta name="description" content="KD's Business Hub - Campus e-commerce marketplace in Ghana Cedis (GH₵). Flash deals, campus pickup points, KD reward tokens, private item chats, and Paystack MoMo/Card checkout.">
 
+  <script>try{if(localStorage.getItem("kds_theme")==="light")document.documentElement.classList.add("light")}catch(e){}</script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            gold: {
-              300: '#f5d77f',
-              400: '#ffd700',
-              500: '#d4af37',
-              600: '#aa8010',
-            }
-          }
-        }
-      }
-    }
-  </script>
+  <script src="js/theme.js"></script>
 
   <link rel="stylesheet" href="css/styles.css">
   <script src="https://js.paystack.co/v1/inline.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
-<body class="bg-[#0a0a0c] text-white min-h-screen flex flex-col antialiased selection:bg-yellow-400 selection:text-black">
+<body class="bg-page text-white antialiased selection:bg-yellow-400 selection:text-black">
 
-  <!-- 1. Top Announcement Bar -->
-  <div class="bg-gradient-to-r from-black via-zinc-900 to-black border-b border-yellow-500/20 text-xs py-1.5 px-4">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <span class="inline-block px-1.5 py-0.5 rounded bg-yellow-400 text-black font-extrabold text-[10px]">CAMPUS HUB</span>
-        <span class="text-zinc-300">Free pickup fee on orders over <b class="text-yellow-400">GH₵ 150.00</b> • Pay via MoMo, Card or at Pickup!</span>
+  <aside class="sidebar" aria-label="Main navigation">
+    <div class="brand"><span class="brand-mark">KD</span><span class="brand-name">KD's Business Hub</span></div>
+    <nav class="side-nav">
+      <div class="nav-heading">Shop</div>
+      <a href="#top" class="nav-item active" data-nav title="Home" ><i data-icon="home"></i><span class="nav-label">Home</span></a>
+      <a href="#flash-deals" class="nav-item" data-nav title="Flash deals" ><i data-icon="bolt"></i><span class="nav-label">Flash deals</span></a>
+      <a href="#catalog" class="nav-item" data-nav title="All products" onclick="App.filterCategory('All')"><i data-icon="grid"></i><span class="nav-label">All products</span></a>
+      <button type="button" class="nav-item" data-group="nav-categories" aria-expanded="false" title="Categories"><i data-icon="tag"></i><span class="nav-label">Categories</span><span class="chevron"><i data-icon="chevron"></i></span></button>
+      <div id="nav-categories" class="nav-sub" hidden>
+          <button type="button" class="nav-item" data-nav onclick="App.filterCategory('Campus Tech'); document.getElementById('catalog').scrollIntoView()">Campus Tech</button>
+          <button type="button" class="nav-item" data-nav onclick="App.filterCategory('Dorm Essentials'); document.getElementById('catalog').scrollIntoView()">Dorm Essentials</button>
+          <button type="button" class="nav-item" data-nav onclick="App.filterCategory('Campus Fashion'); document.getElementById('catalog').scrollIntoView()">Campus Fashion</button>
+          <button type="button" class="nav-item" data-nav onclick="App.filterCategory('Snacks & Drinks'); document.getElementById('catalog').scrollIntoView()">Snacks & Drinks</button>
+          <button type="button" class="nav-item" data-nav onclick="App.filterCategory('Books & Stationery'); document.getElementById('catalog').scrollIntoView()">Books & Stationery</button>
       </div>
-      <div class="flex items-center gap-4 text-zinc-400 text-[11px]">
-        <span class="hidden md:inline">Promo: <b class="text-yellow-300 font-mono">KDSTUDENT</b> (15% OFF)</span>
-        <span class="text-yellow-400/90 font-semibold">🔒 Secure Campus Pickup</span>
+      <div class="nav-heading">Your activity</div>
+      <button type="button" class="nav-item" data-nav onclick="App.openCartDrawer()" title="Cart"><i data-icon="cart"></i><span class="nav-label">Cart</span><span class="pill cart-count-badge hidden">0</span></button>
+      <button type="button" class="nav-item" data-nav onclick="App.toggleWishlistFilter()" title="Saved items"><i data-icon="heart"></i><span class="nav-label">Saved items</span><span class="pill wishlist-count-badge hidden">0</span></button>
+      <button type="button" class="nav-item" data-nav onclick="CustomerChat.openInbox()" title="Messages"><i data-icon="chat"></i><span class="nav-label">Messages</span><span class="pill customer-chat-unread-badge hidden">0</span></button>
+      <button type="button" class="nav-item" data-nav onclick="Auth.currentUser ? Auth.openAccountModal() : Auth.openAuthModal('login')" title="Account and orders"><i data-icon="user"></i><span class="nav-label">Account and orders</span></button>
+      <div data-admin-only hidden>
+        <div class="nav-heading">Management</div>
+        <a href="admin.html" class="nav-item" data-nav title="Admin dashboard" ><i data-icon="crown"></i><span class="nav-label">Admin dashboard</span></a>
       </div>
-    </div>
-  </div>
+    </nav>
+  </aside>
+  <div class="sidebar-backdrop" onclick="Shell.closeDrawer()"></div>
 
-  <!-- 2. Main Sticky Header -->
-  <header class="sticky top-0 z-40 bg-[#0c0c10]/95 backdrop-blur-md border-b border-yellow-500/20">
-    <div class="max-w-7xl mx-auto px-4 py-3">
-      <div class="flex items-center justify-between gap-2 sm:gap-4">
-
-        <!-- Logo -->
-        <a href="index.html" class="flex items-center gap-2.5 flex-shrink-0 group">
-          <div class="w-10 h-10 rounded-xl bg-gold-gradient text-black font-black text-xl flex items-center justify-center shadow-lg shadow-yellow-500/20 group-hover:scale-105 transition">
-            KD
-          </div>
-          <div>
-            <div class="text-base sm:text-xl font-black tracking-tight text-white font-heading leading-tight flex items-center gap-1.5">
-              <span>KD's Business Hub</span>
-              <span class="text-[10px] bg-yellow-400/20 text-yellow-400 px-1.5 py-0.5 rounded border border-yellow-500/30 hidden sm:inline">GH₵</span>
-            </div>
-            <span class="text-[10px] text-zinc-400 block tracking-wider uppercase font-semibold">Campus Marketplace</span>
-          </div>
-        </a>
-
-        <!-- Pickup Point Selector -->
-        <div class="hidden lg:flex items-center gap-2 bg-black/60 border border-yellow-500/30 rounded-xl px-3 py-1.5">
-          <span class="text-xs text-zinc-400">Pickup:</span>
-          <div id="campus-location-selector"></div>
-        </div>
-
-        <!-- Search Bar -->
-        <div class="flex-1 max-w-md hidden md:block">
-          <div class="relative flex items-center">
-            <input type="text" id="search-input" placeholder="Search gadgets, powerbanks, dorm essentials, snacks..." class="w-full bg-[#16161e] border border-yellow-500/30 focus:border-yellow-400 rounded-xl py-2 pl-4 pr-10 text-xs text-white placeholder-zinc-500 focus:outline-none transition">
-            <span class="absolute right-1 w-8 h-8 rounded-lg bg-gold-gradient text-black flex items-center justify-center text-xs font-bold shadow pointer-events-none">🔍</span>
-          </div>
-        </div>
-
-        <!-- Right Quick Actions -->
-        <div class="flex items-center gap-1.5 sm:gap-2.5">
-          <select id="currency-select" class="hidden sm:block bg-black/60 text-yellow-400 border border-yellow-500/30 rounded-lg px-2 py-1.5 text-xs font-bold focus:outline-none cursor-pointer">
-            <option value="GHS">GH₵ GHS</option>
-            <option value="USD">$ USD</option>
-            <option value="NGN">₦ NGN</option>
-            <option value="KES">KSh KES</option>
-          </select>
-
-          <!-- Private Item Chats Button -->
-          <button onclick="CustomerChat.openInbox()" class="relative p-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-yellow-500/40 text-zinc-300 hover:text-yellow-400 transition" title="My Private Item Chats">
-            💬
-            <span class="customer-chat-unread-badge hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
-          </button>
-
-          <!-- Wishlist -->
-          <button onclick="App.toggleWishlistFilter()" class="relative p-2 rounded-xl bg-zinc-900 border border-zinc-800 hover:border-yellow-500/40 text-zinc-300 hover:text-yellow-400 transition" title="Saved Wishlist">
-            ❤️
-            <span class="wishlist-count-badge hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">0</span>
-          </button>
-
-          <!-- Auth / Token Wallet Slot -->
-          <div id="header-auth-slot"></div>
-
-          <!-- Cart Button -->
-          <button onclick="App.openCartDrawer()" class="relative flex items-center gap-1.5 bg-gold-gradient text-black font-extrabold px-3 py-2 rounded-xl shadow-lg shadow-yellow-500/20 hover:brightness-110 transition">
-            <span>🛒</span>
-            <span class="hidden sm:inline text-xs">Cart</span>
-            <span class="cart-count-badge hidden w-5 h-5 rounded-full bg-black text-yellow-400 text-xs font-black flex items-center justify-center">0</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Mobile Search Bar -->
-      <div class="mt-2.5 md:hidden">
-        <input type="text" oninput="App.searchQuery = this.value.toLowerCase().trim(); App.renderCatalog();" placeholder="Search campus gadgets, dorm essentials..." class="w-full bg-[#16161e] border border-yellow-500/30 rounded-xl py-2 px-3 text-xs text-white placeholder-zinc-500 focus:outline-none">
-      </div>
-    </div>
+  <div class="shell-main" id="top">
+  <header class="topbar">
+    <button type="button" class="icon-btn" onclick="Shell.toggleSidebar()" aria-label="Toggle sidebar"><i data-icon="menu"></i></button>
+    <div id="campus-location-selector"></div>
+    <div class="search"><input type="search" id="search-input" class="field" placeholder="Search products" aria-label="Search products"></div>
+    <span class="spacer"></span>
+    <select id="currency-select" class="field hidden md:block" aria-label="Currency">
+      <option value="GHS">GH₵ GHS</option>
+      <option value="USD">$ USD</option>
+      <option value="NGN">₦ NGN</option>
+      <option value="KES">KSh KES</option>
+    </select>
+    <button type="button" class="icon-btn" onclick="Shell.toggleTheme()" aria-label="Switch between light and dark mode"><i data-icon="sun"></i></button>
+    <button type="button" class="icon-btn" onclick="CustomerChat.openInbox()" aria-label="Notifications: unread messages"><i data-icon="bell"></i><span class="pill customer-chat-unread-badge hidden">0</span></button>
+    <button type="button" class="icon-btn" onclick="App.openCartDrawer()" aria-label="Cart"><i data-icon="cart"></i><span class="pill cart-count-badge hidden">0</span></button>
+    <div id="header-auth-slot"></div>
   </header>
 
+  <main class="content">
+  <div class="page-head">
+    <div>
+      <h1>Campus marketplace</h1>
+      <p>Order online and collect on campus. Free pickup fee on orders over GH₵ 150.</p>
+    </div>
+    <div class="actions">
+      <a href="#flash-deals" class="btn"><i data-icon="bolt"></i> Flash deals</a>
+      <button type="button" class="btn btn-primary" onclick="App.openCartDrawer()"><i data-icon="cart"></i> View cart</button>
+    </div>
+  </div>
+  <div id="store-stats" class="stat-grid"></div>
+
   <!-- 3. Pickup Point & Order-Before/Receive-At Banner -->
-  <section class="max-w-7xl mx-auto px-4 mt-3 w-full">
+  <section class="w-full">
     <div id="campus-delivery-banner"></div>
   </section>
 
   <!-- 4. Hero Carousel -->
-  <section class="max-w-7xl mx-auto px-4 mt-4 w-full">
-    <div id="hero-carousel-wrapper" class="relative w-full h-[250px] sm:h-[330px] md:h-[390px] rounded-2xl overflow-hidden border border-yellow-500/30 shadow-2xl bg-zinc-950">
+  <section class="w-full">
+    <div id="hero-carousel-wrapper" class="on-media relative w-full h-[290px] sm:h-[300px] md:h-[320px] rounded-2xl overflow-hidden border border-line bg-zinc-950">
       <div id="hero-carousel-container" class="relative w-full h-full"></div>
       <button onclick="HeroSlider.prevSlide()" class="absolute left-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-yellow-400 text-white hover:text-black border border-yellow-500/40 flex items-center justify-center text-sm transition shadow-lg" aria-label="Previous Slide">❮</button>
       <button onclick="HeroSlider.nextSlide()" class="absolute right-3 top-1/2 -translate-y-1/2 z-30 w-9 h-9 rounded-full bg-black/70 hover:bg-yellow-400 text-white hover:text-black border border-yellow-500/40 flex items-center justify-center text-sm transition shadow-lg" aria-label="Next Slide">❯</button>
@@ -133,8 +91,8 @@
   </section>
 
   <!-- 5. Flash Deals Section -->
-  <section id="flash-deals" class="max-w-7xl mx-auto px-4 mt-8 w-full">
-    <div class="glass-panel p-4 sm:p-6 rounded-2xl border border-yellow-500/30 bg-gradient-to-b from-[#161622] to-[#0f0f14]">
+  <section id="flash-deals" class="w-full">
+    <div class="glass-panel p-4 sm:p-6 rounded-2xl border border-line">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-zinc-800 pb-3">
         <div class="flex items-center gap-3">
           <div class="flex items-center gap-2 bg-red-600 text-white font-black text-xs uppercase px-3 py-1 rounded-lg tracking-wider shadow">
@@ -152,7 +110,7 @@
   </section>
 
   <!-- 6. Category Filter Pills -->
-  <section class="max-w-7xl mx-auto px-4 mt-8 w-full">
+  <section class="w-full">
     <div class="flex items-center justify-between mb-3">
       <h3 class="text-base font-extrabold text-white font-heading">Browse by Category</h3>
       <span id="catalog-count" class="text-xs text-zinc-400 font-medium">0 items</span>
@@ -161,12 +119,12 @@
   </section>
 
   <!-- 7. Main Product Catalog Grid -->
-  <section id="catalog" class="max-w-7xl mx-auto px-4 mt-4 mb-16 flex-1 w-full">
+  <section id="catalog" class="w-full">
     <div class="flex items-center justify-between gap-3 mb-4 bg-zinc-950/60 p-3 rounded-xl border border-zinc-800">
       <span class="text-xs text-zinc-300 font-semibold">Tap any item to see Pickup Availability, Delivery Countdown & Private Chat</span>
       <div class="flex items-center gap-2">
         <label class="text-xs text-zinc-400 hidden sm:inline">Sort:</label>
-        <select onchange="App.setSort(this.value)" class="bg-[#14141c] text-white border border-zinc-700 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-yellow-400 cursor-pointer">
+        <select onchange="App.setSort(this.value)" class="bg-card text-white border border-zinc-700 rounded-lg px-2.5 py-1 text-xs focus:outline-none focus:border-yellow-400 cursor-pointer">
           <option value="featured">Featured Deals</option>
           <option value="low">Price: Low to High</option>
           <option value="high">Price: High to Low</option>
@@ -178,36 +136,19 @@
   </section>
 
   <!-- 8. Trust Highlights -->
-  <section class="border-t border-zinc-800 bg-zinc-950/80 py-10 px-4">
-    <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-      <div class="p-3">
-        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">📍</div>
-        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Campus Pickup Points</h4>
-        <p class="text-[11px] text-zinc-400">Select your preferred pickup point and spot ready-stocked items.</p>
-      </div>
-      <div class="p-3">
-        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">💳</div>
-        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Paystack GH₵ Checkout</h4>
-        <p class="text-[11px] text-zinc-400">MTN MoMo, Telecel, AirtelTigo, Cards or Pay at Pickup.</p>
-      </div>
-      <div class="p-3">
-        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">🪙</div>
-        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">KD Reward Tokens</h4>
-        <p class="text-[11px] text-zinc-400">Earn tokens from KD and redeem them on eligible items.</p>
-      </div>
-      <div class="p-3">
-        <div class="w-12 h-12 mx-auto rounded-full bg-yellow-400/10 border border-yellow-500/30 flex items-center justify-center text-yellow-400 text-xl mb-2">🔒</div>
-        <h4 class="text-xs sm:text-sm font-bold text-white mb-1">Private Per-Item Chat</h4>
-        <p class="text-[11px] text-zinc-400">Message KD directly on any item—completely private to you.</p>
-      </div>
-    </div>
+  <section class="stat-grid">
+    <div class="stat tint-orange"><span class="stat-icon"><i data-icon="pin"></i></span><h4 class="text-sm font-bold mt-2">Campus pickup points</h4><p class="stat-sub">Choose where to collect and see what is already stocked there.</p></div>
+    <div class="stat tint-blue"><span class="stat-icon"><i data-icon="card"></i></span><h4 class="text-sm font-bold mt-2">Paystack checkout in GH₵</h4><p class="stat-sub">MTN MoMo, Telecel, AirtelTigo, cards or pay at pickup.</p></div>
+    <div class="stat tint-purple"><span class="stat-icon"><i data-icon="coin"></i></span><h4 class="text-sm font-bold mt-2">KD reward tokens</h4><p class="stat-sub">Earn tokens from KD and spend them on eligible items.</p></div>
+    <div class="stat tint-green"><span class="stat-icon"><i data-icon="lock"></i></span><h4 class="text-sm font-bold mt-2">Private item chat</h4><p class="stat-sub">Message KD about any item. Only you can see your chat.</p></div>
   </section>
+  </main>
 
   <!-- 9. Slide-Over Cart Drawer -->
-  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] bg-[#121218] border-l border-yellow-500/30 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 z-50 w-full sm:w-[420px] bg-card border-l border-yellow-500/30 shadow-2xl transform translate-x-full transition-transform duration-300 ease-in-out flex flex-col">
     <div class="p-4 bg-black/60 border-b border-zinc-800 flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <span class="text-lg">🛒</span>
+        <i data-icon="cart"></i>
         <h4 class="font-bold text-white text-base">Your Shopping Cart</h4>
       </div>
       <button onclick="App.closeCartDrawer()" class="text-zinc-400 hover:text-white p-1 text-lg">✕</button>
@@ -251,7 +192,7 @@
   </div>
 
   <!-- 10. Footer -->
-  <footer class="bg-black border-t border-zinc-900 py-8 px-4 text-xs text-zinc-500">
+  <footer class="border-t border-line py-8 px-4 text-xs text-zinc-500">
     <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-2">
         <div class="w-7 h-7 rounded-lg bg-yellow-400 text-black font-bold flex items-center justify-center text-xs">KD</div>
@@ -267,8 +208,10 @@
       </div>
     </div>
   </footer>
+  </div>
 
   <!-- Core Scripts -->
+  <script src="js/shell.js"></script>
   <script src="js/env.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
@@ -288,6 +231,22 @@
       await window.PromoPopup.init();
       await window.CustomerChat.init();
       await window.App.init();
+
+      // Summary cards, filled from data the store has already loaded
+      window.renderStoreStats = () => {
+        const p = window.App.products;
+        const user = window.Auth.currentUser;
+        const cards = [
+          ["box", "orange", "Products", p.length, `${p.filter((x) => x.available_at_pickup).length} ready at pickup points`],
+          ["bolt", "blue", "Flash deals", p.filter((x) => x.is_flash_deal).length, "Limited-time prices"],
+          ["pin", "green", "Pickup points", window.DeliveryTimer.pickupPoints.length, "Around campus"],
+          ["coin", "purple", "Your tokens", user ? user.token_balance || 0 : "—", user ? "Use them at checkout" : "Sign in to see your balance"]
+        ];
+        document.getElementById("store-stats").innerHTML = cards.map(([icon, tint, label, value, sub]) =>
+          `<div class="stat tint-${tint}"><div class="stat-top">${label}<span class="stat-icon">${Shell.icon(icon)}</span></div><div class="stat-value">${value}</div><div class="stat-sub">${sub}</div></div>`
+        ).join("");
+      };
+      window.renderStoreStats();
     });
   </script>
 </body>
